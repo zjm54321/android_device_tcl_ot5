@@ -1,0 +1,5 @@
+ksu-compat/out/
+*.o
+*.so
+*.img
+__pycache__/

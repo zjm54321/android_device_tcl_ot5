@@ -1,0 +1,7 @@
+[
+  {
+    "repository": "zjm54321/android_kernel_tcl_ums9620",
+    "target_path": "kernel/tcl/ums9620",
+    "branch": "lineage-20"
+  }
+]
