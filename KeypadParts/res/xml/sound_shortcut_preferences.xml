@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <SwitchPreferenceCompat
+        android:key="t508n_pound_ringer_cycle"
+        android:persistent="false"
+        android:title="@string/sound_pound_ringer_title"
+        android:summary="@string/sound_pound_ringer_summary"
+        app:iconSpaceReserved="false" />
+
+</PreferenceScreen>

@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">键盘</string>
+    <string name="settings_summary">键盘背光、按键自定义</string>
+
+    <string name="sound_pound_ringer_title">长按 # 键切换响铃模式</string>
+    <string name="sound_pound_ringer_summary">响铃、振动、静音循环切换</string>
+    <string name="lockscreen_star_unlock_title">锁屏长按 * 键解锁</string>
+    <string name="lockscreen_star_unlock_summary">无密码时替代滑屏解锁</string>
+
+    <string name="backlight_title">键盘背光</string>
+    <string name="backlight_enabled">开启背光</string>
+    <string name="backlight_brightness">亮度</string>
+    <string name="backlight_timeout">自动熄灭</string>
+    <string name="timeout_5s">5 秒</string>
+    <string name="timeout_10s">10 秒</string>
+    <string name="timeout_30s">30 秒</string>
+    <string name="timeout_60s">1 分钟</string>
+    <string name="timeout_always">常亮</string>
+    <string name="timeout_screen">跟随屏幕</string>
+
+    <string name="category_rear">背部按键</string>
+    <string name="category_function">功能键</string>
+    <string name="category_navigation">方向键</string>
+    <string name="category_numbers">数字键</string>
+    <string name="category_symbols">符号键</string>
+
+    <string name="short_press">短按</string>
+    <string name="long_press">长按</string>
+    <string name="mapping_summary">短按：%1$s · 长按：%2$s</string>
+    <string name="action_default_format">默认（%1$s）</string>
+    <string name="action_default">默认</string>
+    <string name="action_none">无</string>
+    <string name="action_torch">手电筒</string>
+    <string name="action_camera">相机</string>
+    <string name="action_home">主屏幕</string>
+    <string name="action_back">返回</string>
+    <string name="action_recents">最近任务</string>
+    <string name="action_menu">菜单</string>
+    <string name="action_notifications">通知栏</string>
+    <string name="action_screenshot">截屏</string>
+    <string name="action_volume_up">音量加</string>
+    <string name="action_volume_down">音量减</string>
+    <string name="action_media_play_pause">播放/暂停</string>
+    <string name="action_mute_ringer">静音</string>
+    <string name="action_dialer">拨号</string>
+
+    <string name="key_rear">SOS 键</string>
+    <string name="key_menu">左键（菜单）</string>
+    <string name="key_back">右键（返回）</string>
+    <string name="key_call">拨号键</string>
+    <string name="key_up">上</string>
+    <string name="key_down">下</string>
+    <string name="key_left">左</string>
+    <string name="key_right">右</string>
+    <string name="key_center">确认</string>
+    <string name="key_0">0</string>
+    <string name="key_1">1</string>
+    <string name="key_2">2</string>
+    <string name="key_3">3</string>
+    <string name="key_4">4</string>
+    <string name="key_5">5</string>
+    <string name="key_6">6</string>
+    <string name="key_7">7</string>
+    <string name="key_8">8</string>
+    <string name="key_9">9</string>
+    <string name="key_star">* 键</string>
+    <string name="key_pound"># 键</string>
+    <string name="key_name_call">拨号</string>
+
+    <string name="speed_dial_title">一键拨号</string>
+    <string name="speed_dial_disabled">未设置</string>
+
+    <string name="ringer_normal">响铃</string>
+    <string name="ringer_vibrate">振动</string>
+    <string name="ringer_silent">静音</string>
+    <string name="hardware_error">硬件不可用</string>
+    <string name="settings_error">无法保存设置</string>
+    <string name="action_error">操作不可用</string>
+</resources>

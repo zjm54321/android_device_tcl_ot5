@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <SwitchPreferenceCompat
+        android:key="t508n_star_unlock_keyguard"
+        android:persistent="false"
+        android:title="@string/lockscreen_star_unlock_title"
+        android:summary="@string/lockscreen_star_unlock_summary"
+        app:iconSpaceReserved="false" />
+
+</PreferenceScreen>

@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <PreferenceCategory
+        android:title="@string/backlight_title"
+        app:iconSpaceReserved="false">
+        <SwitchPreferenceCompat
+            android:key="t508n_kpled_enabled"
+            android:persistent="false"
+            android:title="@string/backlight_enabled"
+            app:iconSpaceReserved="false" />
+        <SeekBarPreference
+            android:key="t508n_kpled_brightness"
+            android:persistent="false"
+            android:dependency="t508n_kpled_enabled"
+            android:title="@string/backlight_brightness"
+            android:max="127"
+            app:min="1"
+            app:showSeekBarValue="true"
+            app:updatesContinuously="true"
+            app:iconSpaceReserved="false" />
+        <ListPreference
+            android:key="t508n_kpled_timeout_ms"
+            android:persistent="false"
+            android:dependency="t508n_kpled_enabled"
+            android:title="@string/backlight_timeout"
+            android:entries="@array/timeout_entries"
+            android:entryValues="@array/timeout_values"
+            app:useSimpleSummaryProvider="true"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="category_rear"
+        android:title="@string/category_rear"
+        app:iconSpaceReserved="false" />
+
+    <PreferenceCategory
+        android:key="category_function"
+        android:title="@string/category_function"
+        app:iconSpaceReserved="false" />
+
+    <PreferenceCategory
+        android:key="category_navigation"
+        android:title="@string/category_navigation"
+        app:iconSpaceReserved="false" />
+
+    <PreferenceCategory
+        android:key="category_numbers"
+        android:title="@string/category_numbers"
+        app:iconSpaceReserved="false" />
+
+    <PreferenceCategory
+        android:key="category_symbols"
+        android:title="@string/category_symbols"
+        app:iconSpaceReserved="false" />
+
+</PreferenceScreen>
