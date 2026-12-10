@@ -1,0 +1,8 @@
+# Recovery / fastbootd USB ConfigFS setup for TCL T508N (UMS9620 / DWC3)
+on early-init
+    setprop sys.usb.configfs 1
+    setprop sys.usb.controller 25100000.dwc3
+
+on init
+    setprop sys.usb.configfs 1
+    setprop sys.usb.controller 25100000.dwc3
