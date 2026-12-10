@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Zero-width home handle pill on 320x480 screen -->
+    <dimen name="navigation_home_handle_width">0dp</dimen>
+</resources>

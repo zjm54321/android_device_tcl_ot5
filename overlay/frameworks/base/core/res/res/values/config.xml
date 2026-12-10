@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Default to gesture navigation on 320x480 keypad screen -->
+    <integer name="config_navBarInteractionMode">2</integer>
+
+    <!-- Unisoc UMS9620 VoLTE / VoNR IMS MMTEL service -->
+    <string name="config_ims_mmtel_package" translatable="false">com.spreadtrum.ims</string>
+
+    <!-- Wake screen when USB charger is plugged or unplugged -->
+    <bool name="config_unplugTurnsOnScreen">true</bool>
+
+    <!-- T508N has no accelerometer, gyroscope, or ambient light sensor -->
+    <bool name="config_supportAutoRotation">false</bool>
+    <bool name="config_allowAllRotations">false</bool>
+    <bool name="config_automatic_brightness_available">false</bool>
+
+    <!-- T508N uses a standard 320x480 IPS LCD without AOD or pickup sensors -->
+    <bool name="config_dozeEnabled">false</bool>
+    <bool name="config_dozeAlwaysOnDisplayAvailable">false</bool>
+    <bool name="config_dozeAlwaysOnEnabled">false</bool>
+    <bool name="config_dozePulsePickup">false</bool>
+    <bool name="config_dozePickupGestureEnabled">false</bool>
+
+    <!-- T508N has no satellite modem hardware -->
+    <bool name="config_oem_enabled_satellite_access_allow">false</bool>
+    <bool name="config_satellite_should_notify_availability">false</bool>
+    <string name="config_satellite_service_package" translatable="false"></string>
+    <string-array name="config_satellite_providers" translatable="false" />
+</resources>

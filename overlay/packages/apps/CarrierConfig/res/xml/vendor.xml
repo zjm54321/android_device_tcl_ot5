@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<carrier_config_list>
+    <!-- China carriers (MCC 460): align 5G NR RSRP bar thresholds with local network standard
+         instead of AOSP default [-110, -90, -80, -65] which shows -90 dBm as 2/4 bars. -->
+    <carrier_config mcc="460">
+        <int-array name="5g_nr_ssrsrp_thresholds_int_array" num="4">
+            <item value="-120" />
+            <item value="-110" />
+            <item value="-100" />
+            <item value="-90" />
+        </int-array>
+    </carrier_config>
+</carrier_config_list>
