@@ -1,0 +1,16 @@
+# Recovery / fastbootd USB ConfigFS & BootControl HAL setup for TCL T508N (UMS9620 / DWC3)
+on early-init
+    setprop sys.usb.configfs 1
+    setprop sys.usb.controller 25100000.dwc3
+
+on init
+    setprop sys.usb.configfs 1
+    setprop sys.usb.controller 25100000.dwc3
+
+on boot
+    class_start early_hal
+    start vendor.boot-default
+
+on late-init
+    mkdir /metadata/ota 0750 root system
+    mkdir /metadata/ota/snapshots 0750 root system
