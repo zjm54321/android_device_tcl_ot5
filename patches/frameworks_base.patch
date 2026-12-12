@@ -1,0 +1,544 @@
+diff --git a/core/java/android/widget/MenuPopupWindow.java b/core/java/android/widget/MenuPopupWindow.java
+index 85e26d0..b36191f 100644
+--- a/core/java/android/widget/MenuPopupWindow.java
++++ b/core/java/android/widget/MenuPopupWindow.java
+@@ -137,8 +137,14 @@ public class MenuPopupWindow extends ListPopupWindow implements MenuItemHoverLis
+                 setSelectedPositionInt(INVALID_POSITION);
+                 setNextSelectedPositionInt(INVALID_POSITION);
+ 
+-                // Close only the top-level menu.
+-                ((MenuAdapter) getAdapter()).getAdapterMenu().close(false /* closeAllMenus */);
++                // Close only the top-level menu (adapter may be wrapped in HeaderViewListAdapter).
++                final ListAdapter rawAdapter = getAdapter();
++                final MenuAdapter menuAdapter = (rawAdapter instanceof HeaderViewListAdapter)
++                        ? (MenuAdapter) ((HeaderViewListAdapter) rawAdapter).getWrappedAdapter()
++                        : (MenuAdapter) rawAdapter;
++                if (menuAdapter != null) {
++                    menuAdapter.getAdapterMenu().close(false /* closeAllMenus */);
++                }
+                 return true;
+             }
+             return super.onKeyDown(keyCode, event);
+diff --git a/packages/SystemUI/src/com/android/keyguard/KeyguardPINView.java b/packages/SystemUI/src/com/android/keyguard/KeyguardPINView.java
+index 4bfb3b3..c2f5380 100644
+--- a/packages/SystemUI/src/com/android/keyguard/KeyguardPINView.java
++++ b/packages/SystemUI/src/com/android/keyguard/KeyguardPINView.java
+@@ -110,6 +110,7 @@ public class KeyguardPINView extends KeyguardPinBasedInputView {
+         } else {
+             mContainerConstraintLayout = findViewById(R.id.pin_container);
+         }
++        hideVirtualNumPad();
+     }
+ 
+ 
+@@ -184,6 +185,7 @@ public class KeyguardPINView extends KeyguardPinBasedInputView {
+         } else {
+             updateHalfFoldedGuideline();
+         }
++        hideVirtualNumPad();
+     }
+ 
+     private void updateHalfFoldedConstraints() {
+@@ -247,6 +249,7 @@ public class KeyguardPINView extends KeyguardPinBasedInputView {
+             mContainerMotionLayout.setMaxWidth(getResources()
+                     .getDimensionPixelSize(R.dimen.keyguard_security_width));
+         }
++        hideVirtualNumPad();
+     }
+ 
+     @Override
+@@ -277,6 +280,72 @@ public class KeyguardPINView extends KeyguardPinBasedInputView {
+                 new View[]{
+                         null, mEcaView, null
+                 }};
++        hideVirtualNumPad();
++    }
++
++    private void hideVirtualNumPad() {
++        View flow = findViewById(R.id.flow1);
++        if (flow != null) {
++            flow.setVisibility(View.GONE);
++        }
++        if (mViews != null) {
++            for (int row = 1; row < 5; row++) {
++                for (int col = 0; col < 3; col++) {
++                    View key = mViews[row][col];
++                    if (key != null) {
++                        key.setVisibility(View.GONE);
++                        key.setFocusable(false);
++                    }
++                }
++            }
++        }
++        int[] hiddenIds = new int[]{
++                R.id.flow1, R.id.key0, R.id.key1, R.id.key2, R.id.key3,
++                R.id.key4, R.id.key5, R.id.key6, R.id.key7, R.id.key8,
++                R.id.key9, R.id.delete_button, R.id.key_enter
++        };
++        if (mContainerMotionLayout != null) {
++            int[] stateIds = new int[]{
++                    R.id.single_constraints,
++                    R.id.split_constraints,
++                    R.id.half_folded_single_constraints
++            };
++            for (int stateId : stateIds) {
++                ConstraintSet cs = mContainerMotionLayout.getConstraintSet(stateId);
++                if (cs == null) continue;
++                for (int id : hiddenIds) {
++                    cs.setVisibility(id, View.GONE);
++                    cs.setAlpha(id, 0f);
++                }
++                cs.clear(R.id.row0, ConstraintSet.TOP);
++                cs.clear(R.id.row0, ConstraintSet.BOTTOM);
++                cs.clear(R.id.row0, ConstraintSet.START);
++                cs.clear(R.id.row0, ConstraintSet.END);
++                cs.connect(R.id.row0, ConstraintSet.TOP, ConstraintSet.PARENT_ID, ConstraintSet.TOP);
++                cs.connect(R.id.row0, ConstraintSet.BOTTOM, ConstraintSet.PARENT_ID, ConstraintSet.BOTTOM);
++                cs.connect(R.id.row0, ConstraintSet.START, ConstraintSet.PARENT_ID, ConstraintSet.START);
++                cs.connect(R.id.row0, ConstraintSet.END, ConstraintSet.PARENT_ID, ConstraintSet.END);
++                cs.setVerticalBias(R.id.row0, 0.45f);
++                mContainerMotionLayout.updateState(stateId, cs);
++            }
++        } else if (mContainerConstraintLayout != null) {
++            ConstraintSet cs = new ConstraintSet();
++            cs.clone(mContainerConstraintLayout);
++            for (int id : hiddenIds) {
++                cs.setVisibility(id, View.GONE);
++                cs.setAlpha(id, 0f);
++            }
++            cs.clear(R.id.row0, ConstraintSet.TOP);
++            cs.clear(R.id.row0, ConstraintSet.BOTTOM);
++            cs.clear(R.id.row0, ConstraintSet.START);
++            cs.clear(R.id.row0, ConstraintSet.END);
++            cs.connect(R.id.row0, ConstraintSet.TOP, ConstraintSet.PARENT_ID, ConstraintSet.TOP);
++            cs.connect(R.id.row0, ConstraintSet.BOTTOM, ConstraintSet.PARENT_ID, ConstraintSet.BOTTOM);
++            cs.connect(R.id.row0, ConstraintSet.START, ConstraintSet.PARENT_ID, ConstraintSet.START);
++            cs.connect(R.id.row0, ConstraintSet.END, ConstraintSet.PARENT_ID, ConstraintSet.END);
++            cs.setVerticalBias(R.id.row0, 0.45f);
++            cs.applyTo(mContainerConstraintLayout);
++        }
+     }
+ 
+     protected void updatePinScrambling(boolean scramblePin) {
+diff --git a/packages/SystemUI/src/com/android/keyguard/KeyguardPinViewController.java b/packages/SystemUI/src/com/android/keyguard/KeyguardPinViewController.java
+index 22d119a..fb8c208 100644
+--- a/packages/SystemUI/src/com/android/keyguard/KeyguardPinViewController.java
++++ b/packages/SystemUI/src/com/android/keyguard/KeyguardPinViewController.java
+@@ -119,7 +119,7 @@ public class KeyguardPinViewController
+         if (isAutoPinConfirmEnabledInSettings()) {
+             updateAutoConfirmationState();
+             if (mPasswordEntry.getText().length() == mPinLength
+-                    && mOkButton.getVisibility() == View.INVISIBLE) {
++                    && !mDisabledAutoConfirmation) {
+                 mUiEventLogger.log(PinBouncerUiEvent.ATTEMPT_UNLOCK_WITH_AUTO_CONFIRM_FEATURE);
+                 verifyPasswordAndUnlock();
+             }
+@@ -165,11 +165,7 @@ public class KeyguardPinViewController
+      * Updates the visibility of the OK button for auto confirm feature
+      */
+     private void updateOKButtonVisibility() {
+-        if (isAutoPinConfirmEnabledInSettings() && !mDisabledAutoConfirmation) {
+-            mOkButton.setVisibility(View.INVISIBLE);
+-        } else {
+-            mOkButton.setVisibility(View.VISIBLE);
+-        }
++        mOkButton.setVisibility(View.GONE);
+     }
+ 
+     /**
+@@ -177,17 +173,7 @@ public class KeyguardPinViewController
+      * Visibility changes are only for auto confirmation configuration.
+      */
+     private void updateBackSpaceVisibility() {
+-        boolean isAutoConfirmation = isAutoPinConfirmEnabledInSettings();
+-        mBackspaceKey.setTransparentMode(/* isTransparentMode= */
+-                isAutoConfirmation && !mDisabledAutoConfirmation);
+-        if (isAutoConfirmation) {
+-            if (mPasswordEntry.getText().length() > 0
+-                    || mDisabledAutoConfirmation) {
+-                mBackspaceKey.setVisibility(View.VISIBLE);
+-            } else {
+-                mBackspaceKey.setVisibility(View.INVISIBLE);
+-            }
+-        }
++        mBackspaceKey.setVisibility(View.GONE);
+     }
+     /** Updates whether to use pin hinting or not. */
+     void updatePinHinting() {
+diff --git a/packages/SystemUI/src/com/android/systemui/flashlight/data/repository/FlashlightRepository.kt b/packages/SystemUI/src/com/android/systemui/flashlight/data/repository/FlashlightRepository.kt
+index 14065ee..6e2b103 100644
+--- a/packages/SystemUI/src/com/android/systemui/flashlight/data/repository/FlashlightRepository.kt
++++ b/packages/SystemUI/src/com/android/systemui/flashlight/data/repository/FlashlightRepository.kt
+@@ -112,6 +112,47 @@ constructor(
+         }
+     }
+ 
++    private val sysfsTorchFile = java.io.File("/sys/class/leds/torch/brightness")
++    private val useSysfsTorch: Boolean
++        get() = sysfsTorchFile.exists()
++
++    private val sysfsState = MutableStateFlow<FlashlightModel>(FlashlightModel.Available.Binary(false))
++
++    private fun readSysfsTorchEnabled(): Boolean =
++        try {
++            val v = sysfsTorchFile.readText().trim()
++            v.isNotEmpty() && v != "0"
++        } catch (_: Exception) {
++            false
++        }
++
++    private fun writeSysfsTorchEnabled(enabled: Boolean): Boolean =
++        try {
++            sysfsTorchFile.writeText(if (enabled) "1" else "0")
++            true
++        } catch (e: Exception) {
++            logger.w("Error writing sysfs torch to $enabled: ${e.message}")
++            false
++        }
++
++    private fun updateSysfsTorchState() {
++        val state = FlashlightModel.Available.Binary(readSysfsTorchEnabled())
++        if (sysfsState.value != state) {
++            sysfsState.value = state
++        }
++    }
++
++    private val sysfsTorchObserver by lazy {
++        object : android.os.FileObserver(
++            sysfsTorchFile,
++            android.os.FileObserver.CLOSE_WRITE or android.os.FileObserver.MODIFY,
++        ) {
++            override fun onEvent(event: Int, path: String?) {
++                bgScope.launch { updateSysfsTorchState() }
++            }
++        }
++    }
++
+     private val flashlightInfo = MutableStateFlow<FlashlightInfo>(FlashlightInfo.NotSupported)
+ 
+     private var canAttemptReconnect = AtomicBoolean(true)
+@@ -126,6 +167,13 @@ constructor(
+         }
+         dumpManager.registerNormalDumpable(javaClass.simpleName, this)
+         bgScope.launch {
++            if (useSysfsTorch) {
++                _deviceSupportsFlashlight = true
++                sysfsTorchObserver.startWatching()
++                updateSysfsTorchState()
++                flashlightInfo.emit(FlashlightInfo.Supported.LoadedSuccessfully("sysfs", null, null))
++                return@launch
++            }
+             _deviceSupportsFlashlight =
+                 packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_FLASH)
+             if (!_deviceSupportsFlashlight) {
+@@ -357,7 +405,8 @@ constructor(
+ 
+                     is FlashlightInfo.Supported.ErrorLoading -> reconnectFlow
+ 
+-                    is FlashlightInfo.Supported.LoadedSuccessfully -> _state
++                    is FlashlightInfo.Supported.LoadedSuccessfully ->
++                        if (it.cameraId == "sysfs") sysfsState else _state
+                 }
+             }
+             .onEach {
+@@ -388,6 +437,12 @@ constructor(
+ 
+     override fun setEnabled(enabled: Boolean) {
+         bgScope.launch {
++            if (useSysfsTorch) {
++                if (writeSysfsTorchEnabled(enabled)) {
++                    updateSysfsTorchState()
++                }
++                return@launch
++            }
+             if (!connectToCameraLoadFlashlightInfo()) {
+                 logger.w("Could not connect to a flashlight")
+                 return@launch
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/KeyguardIndicationController.java b/packages/SystemUI/src/com/android/systemui/statusbar/KeyguardIndicationController.java
+index 78b0da5..26c6d45 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/KeyguardIndicationController.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/KeyguardIndicationController.java
+@@ -716,6 +716,23 @@ public class KeyguardIndicationController {
+     }
+ 
+     private void updatePressKeyToUnlockMsg() {
++        if (android.provider.Settings.Secure.getIntForUser(
++                        mContext.getContentResolver(),
++                        "t508n_star_unlock_keyguard", 1, getCurrentUser()) != 0) {
++            final boolean isZh = !mContext.getResources().getConfiguration()
++                    .getLocales().isEmpty()
++                    && "zh".equals(mContext.getResources().getConfiguration()
++                            .getLocales().get(0).getLanguage());
++            mRotateTextViewController.updateIndication(
++                    INDICATION_TYPE_KEY_TO_UNLOCK_HINT,
++                    new KeyguardIndication.Builder()
++                            .setMessage(isZh ? "长按 * 键或向上滑屏解锁"
++                                    : "Press & hold * or swipe up to unlock")
++                            .setTextColor(getInitialTextColorState())
++                            .build(),
++                    false);
++            return;
++        }
+         if ((Flags.addNewUnlockHintOnKeyguard() || Flags.addNewUnlockHintOnKeyguard2())
+                 && Flags.pressAnyKeyToAccessBouncer2()
+                 && mBouncerInteractor.isImproveLargeScreenInteractionEnabled()) {
+diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/policy/FlashlightControllerImpl.java b/packages/SystemUI/src/com/android/systemui/statusbar/policy/FlashlightControllerImpl.java
+index c290861..11131ee 100644
+--- a/packages/SystemUI/src/com/android/systemui/statusbar/policy/FlashlightControllerImpl.java
++++ b/packages/SystemUI/src/com/android/systemui/statusbar/policy/FlashlightControllerImpl.java
+@@ -60,6 +60,10 @@ public class FlashlightControllerImpl implements FlashlightController {
+ 
+     private static final String ACTION_FLASHLIGHT_CHANGED =
+         "com.android.settings.flashlight.action.FLASHLIGHT_CHANGED";
++    private static final String SYSFS_TORCH_PATH = "/sys/class/leds/torch/brightness";
++
++    private final boolean mUseSysfsTorch;
++    private android.os.FileObserver mSysfsTorchObserver;
+ 
+     private final CameraManager mCameraManager;
+     private final Executor mExecutor;
+@@ -96,20 +100,80 @@ public class FlashlightControllerImpl implements FlashlightController {
+         mDumpManager = dumpManager;
+         mBroadcastSender = broadcastSender;
+ 
+-        mHasFlashlight = packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_FLASH);
++        mUseSysfsTorch = new java.io.File(SYSFS_TORCH_PATH).exists();
++        mHasFlashlight = mUseSysfsTorch
++                || packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_FLASH);
+         init();
+     }
+ 
++    private boolean readSysfsTorchEnabled() {
++        try (java.io.BufferedReader br = new java.io.BufferedReader(
++                new java.io.FileReader(SYSFS_TORCH_PATH))) {
++            String line = br.readLine();
++            return line != null && !line.trim().isEmpty() && !"0".equals(line.trim());
++        } catch (Exception e) {
++            return false;
++        }
++    }
++
++    private boolean writeSysfsTorchEnabled(boolean enabled) {
++        try (java.io.FileWriter fw = new java.io.FileWriter(SYSFS_TORCH_PATH)) {
++            fw.write(enabled ? "1" : "0");
++            return true;
++        } catch (Exception e) {
++            Log.e(TAG, "Couldn't write sysfs torch node", e);
++            return false;
++        }
++    }
++
++    private void updateSysfsTorchState() {
++        final boolean enabled;
++        final boolean changed;
++        synchronized (this) {
++            enabled = readSysfsTorchEnabled();
++            changed = mFlashlightEnabled != enabled;
++            mFlashlightEnabled = enabled;
++        }
++        if (changed) {
++            mSecureSettings.putInt(Secure.FLASHLIGHT_ENABLED, enabled ? 1 : 0);
++            dispatchModeChanged(enabled);
++        }
++    }
++
+     private void init() {
+         if (!mInitted.getAndSet(true)) {
+             mDumpManager.registerDumpable(getClass().getSimpleName(), this);
+-            mExecutor.execute(this::tryInitCamera);
++            if (mUseSysfsTorch) {
++                mExecutor.execute(() -> {
++                    boolean enabled = readSysfsTorchEnabled();
++                    synchronized (this) {
++                        mTorchAvailable = true;
++                        mFlashlightEnabled = enabled;
++                    }
++                    mSecureSettings.putInt(Settings.Secure.FLASHLIGHT_AVAILABLE, 1);
++                    mSecureSettings.putInt(Secure.FLASHLIGHT_ENABLED, enabled ? 1 : 0);
++                    dispatchAvailabilityChanged(true);
++                    dispatchModeChanged(enabled);
++                    mSysfsTorchObserver = new android.os.FileObserver(
++                            new java.io.File(SYSFS_TORCH_PATH),
++                            android.os.FileObserver.CLOSE_WRITE | android.os.FileObserver.MODIFY) {
++                        @Override
++                        public void onEvent(int event, String path) {
++                            mExecutor.execute(FlashlightControllerImpl.this::updateSysfsTorchState);
++                        }
++                    };
++                    mSysfsTorchObserver.startWatching();
++                    updateSysfsTorchState();
++                });
++            } else {
++                mExecutor.execute(this::tryInitCamera);
++            }
+         }
+     }
+ 
+     @WorkerThread
+     private void tryInitCamera() {
+-        if (!mHasFlashlight || mCameraId.get() != null) return;
++        if (mUseSysfsTorch || !mHasFlashlight || mCameraId.get() != null) return;
+         try {
+             mCameraId.set(getCameraId());
+         } catch (Throwable e) {
+@@ -124,6 +188,20 @@ public class FlashlightControllerImpl implements FlashlightController {
+ 
+     public void setFlashlight(boolean enabled) {
+         if (!mHasFlashlight) return;
++        if (mUseSysfsTorch) {
++            mExecutor.execute(() -> {
++                final boolean written;
++                synchronized (this) {
++                    written = writeSysfsTorchEnabled(enabled);
++                }
++                if (written) {
++                    updateSysfsTorchState();
++                } else {
++                    dispatchError();
++                }
++            });
++            return;
++        }
+         if (mCameraId.get() == null) {
+             mExecutor.execute(this::tryInitCamera);
+         }
+diff --git a/services/core/java/com/android/server/inputmethod/InputMethodManagerInternal.java b/services/core/java/com/android/server/inputmethod/InputMethodManagerInternal.java
+index ad9e18b..af9f534 100644
+--- a/services/core/java/com/android/server/inputmethod/InputMethodManagerInternal.java
++++ b/services/core/java/com/android/server/inputmethod/InputMethodManagerInternal.java
+@@ -349,6 +349,14 @@ public abstract class InputMethodManagerInternal {
+     public abstract ComputerControlInputConnectionData getComputerControlInputConnectionData(
+             @UserIdInt int userId, int displayId);
+ 
++    /**
++     * Returns whether the currently focused input target is an editable text field.
++     */
++    @ImfLockFree
++    public boolean isFocusedEditorEditable() {
++        return false;
++    }
++
+     /**
+      * Fake implementation of {@link InputMethodManagerInternal}. All the methods do nothing.
+      */
+diff --git a/services/core/java/com/android/server/inputmethod/InputMethodManagerService.java b/services/core/java/com/android/server/inputmethod/InputMethodManagerService.java
+index c7ba665..1d564e4 100644
+--- a/services/core/java/com/android/server/inputmethod/InputMethodManagerService.java
++++ b/services/core/java/com/android/server/inputmethod/InputMethodManagerService.java
+@@ -4223,6 +4223,8 @@ public final class InputMethodManagerService implements IInputMethodManagerImpl.
+ 
+         final boolean sameWindowFocused = userData.mImeBindingState.mFocusedWindow == windowToken;
+         final boolean isTextEditor = (startInputFlags & StartInputFlags.IS_TEXT_EDITOR) != 0;
++        mCurFocusedEditorEditable = isTextEditor && editorInfo != null
++                && editorInfo.inputType != android.text.InputType.TYPE_NULL;
+         final boolean isStartInputByWindowGainFocus =
+                 (startInputFlags & StartInputFlags.WINDOW_GAINED_FOCUS) != 0;
+         final int toolType = editorInfo != null
+@@ -6174,6 +6176,8 @@ public final class InputMethodManagerService implements IInputMethodManagerImpl.
+         LocalServices.addService(InputMethodManagerInternal.class, mInputMethodManagerInternal);
+     }
+ 
++    private volatile boolean mCurFocusedEditorEditable;
++
+     private final class LocalServiceImpl extends InputMethodManagerInternal {
+ 
+         @ImfLockFree
+@@ -6466,6 +6470,12 @@ public final class InputMethodManagerService implements IInputMethodManagerImpl.
+                 return userData.mComputerControlInputConnectionMap.get(displayId);
+             }
+         }
++
++        @ImfLockFree
++        @Override
++        public boolean isFocusedEditorEditable() {
++            return mCurFocusedEditorEditable;
++        }
+     }
+ 
+     @BinderThread
+diff --git a/services/proguard.flags b/services/proguard.flags
+index 36d0f05..1457665 100644
+--- a/services/proguard.flags
++++ b/services/proguard.flags
+@@ -148,3 +148,11 @@
+ -keep,allowoptimization,allowaccessmodification class lineageos.** { *; }
+ -keep,allowoptimization,allowaccessmodification class org.lineageos.** { *; }
+ -keep,allowoptimization,allowaccessmodification class vendor.lineage.** { *; }
++
++# TCL T508N (ot5): preserve lock-free editable-focus query invoked via reflection by KeypadParts
++-keep class com.android.server.inputmethod.InputMethodManagerInternal {
++    public boolean isFocusedEditorEditable();
++}
++-keep class com.android.server.inputmethod.InputMethodManagerService$LocalServiceImpl {
++    public boolean isFocusedEditorEditable();
++}
+diff --git a/telephony/java/android/telephony/TelephonyManager.java b/telephony/java/android/telephony/TelephonyManager.java
+index 5265edd..cd188b8 100644
+--- a/telephony/java/android/telephony/TelephonyManager.java
++++ b/telephony/java/android/telephony/TelephonyManager.java
+@@ -6406,6 +6406,20 @@ public class TelephonyManager {
+         }
+     }
+ 
++    /**
++     * Backward-compatibility helper for legacy IMS packages querying call state by SIM slot.
++     * @hide
++     */
++    @android.compat.annotation.UnsupportedAppUsage
++    public @CallState int getCallStateForSlot(int slotIndex) {
++        int[] subIds = SubscriptionManager.getSubId(slotIndex);
++        if (subIds == null || subIds.length == 0
++                || !SubscriptionManager.isValidSubscriptionId(subIds[0])) {
++            return CALL_STATE_IDLE;
++        }
++        return getCallState(subIds[0]);
++    }
++
+     /** Data connection activity: No traffic. */
+     public static final int DATA_ACTIVITY_NONE = 0x00000000;
+     /** Data connection activity: Currently receiving IP PPP traffic. */
+diff --git a/telephony/java/android/telephony/SubscriptionInfo.java b/telephony/java/android/telephony/SubscriptionInfo.java
+index e54472b..585b2fc 100644
+--- a/telephony/java/android/telephony/SubscriptionInfo.java
++++ b/telephony/java/android/telephony/SubscriptionInfo.java
+@@ -1910,4 +1910,13 @@ public class SubscriptionInfo implements Parcelable {
+             return new SubscriptionInfo(this);
+         }
+     }
++
++    /**
++     * Compatibility shim for legacy Unisoc Android 13 IMS APK.
++     * @hide
++     */
++    @android.compat.annotation.UnsupportedAppUsage
++    public static String givePrintableIccid(String iccId) {
++        return getPrintableId(iccId);
++    }
+ }
+diff --git a/telephony/java/android/telephony/SubscriptionManager.java b/telephony/java/android/telephony/SubscriptionManager.java
+index 0583761..050c77a 100644
+--- a/telephony/java/android/telephony/SubscriptionManager.java
++++ b/telephony/java/android/telephony/SubscriptionManager.java
+@@ -5443,4 +5443,22 @@ public class SubscriptionManager {
+             throw ex.rethrowFromSystemServer();
+         }
+     }
++
++    /**
++     * Compatibility shim for legacy Unisoc Android 13 IMS APK.
++     * @hide
++     */
++    @android.compat.annotation.UnsupportedAppUsage
++    public static int getSimStateForSlotIndex(int slotIndex) {
++        return TelephonyManager.getSimStateForSlotIndex(slotIndex);
++    }
++
++    /**
++     * Compatibility shim for legacy Unisoc Android 13 IMS APK.
++     * @hide
++     */
++    @android.compat.annotation.UnsupportedAppUsage
++    public static int getDefaultDataPhoneId() {
++        return getPhoneId(getDefaultDataSubscriptionId());
++    }
+ }
