@@ -1,0 +1,18 @@
+/system_ext/bin/ims_bridged    u:object_r:ims_bridged_exec:s0
+
+# TCL T508N (UMS9620) eMMC block device labels for Recovery, fastbootd & A/B OTA
+# (super/metadata/userdata /dev/block/by-name/* are already declared in vendor_file_contexts;
+#  the platform paths and remaining by-name partitions below ensure Recovery ueventd labels all nodes.)
+/dev/block/by-name/misc               u:object_r:misc_block_device:s0
+/dev/block/by-name/boot(_[ab])?       u:object_r:boot_block_device:s0
+/dev/block/by-name/vendor_boot(_[ab])? u:object_r:boot_block_device:s0
+/dev/block/by-name/dtbo(_[ab])?       u:object_r:boot_block_device:s0
+/dev/block/by-name/cache              u:object_r:cache_block_device:s0
+/dev/block/platform/soc/soc:ap-ahb/22200000\.sdio/by-name/misc               u:object_r:misc_block_device:s0
+/dev/block/platform/soc/soc:ap-ahb/22200000\.sdio/by-name/super              u:object_r:super_block_device:s0
+/dev/block/platform/soc/soc:ap-ahb/22200000\.sdio/by-name/boot(_[ab])?       u:object_r:boot_block_device:s0
+/dev/block/platform/soc/soc:ap-ahb/22200000\.sdio/by-name/vendor_boot(_[ab])? u:object_r:boot_block_device:s0
+/dev/block/platform/soc/soc:ap-ahb/22200000\.sdio/by-name/dtbo(_[ab])?       u:object_r:boot_block_device:s0
+/dev/block/platform/soc/soc:ap-ahb/22200000\.sdio/by-name/metadata           u:object_r:metadata_block_device:s0
+/dev/block/platform/soc/soc:ap-ahb/22200000\.sdio/by-name/userdata           u:object_r:userdata_block_device:s0
+/dev/block/platform/soc/soc:ap-ahb/22200000\.sdio/by-name/cache              u:object_r:cache_block_device:s0

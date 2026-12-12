@@ -1,0 +1,2 @@
+type ims_bridged, domain, coredomain;
+type ims_bridged_exec, system_file_type, exec_type, file_type;

@@ -1,0 +1,15 @@
+on early-init
+    mkdir /metadata/boot_debug 0700 root root
+    start t508n_bootlog
+
+on post-fs
+    mkdir /metadata/boot_debug 0700 root root
+    start t508n_bootlog
+
+service t508n_bootlog /system_ext/bin/t508n_bootlog.sh
+    class core
+    user root
+    group root log readproc
+    oneshot
+    disabled
+    seclabel u:r:t508n_bootlog:s0

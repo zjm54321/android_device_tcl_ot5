@@ -1,0 +1,58 @@
+# Included only in userdebug builds; keep every declaration and rule debug-only.
+userdebug_or_eng(`
+    type t508n_bootlog, domain, coredomain;
+    type t508n_bootlog_exec, system_file_type, exec_type, file_type;
+    # LineageOS 24.0 metadata_bootstat_file also has only the file_type attribute.
+    type t508n_bootlog_metadata_file, file_type;
+
+    init_daemon_domain(t508n_bootlog)
+    allow t508n_bootlog { shell_exec toolbox_exec }:file rx_file_perms;
+
+    # init creates the directory before starting the logger.
+    type_transition init metadata_file:dir t508n_bootlog_metadata_file "boot_debug";
+    allow init metadata_file:dir { search write add_name };
+    allow init t508n_bootlog_metadata_file:dir create_dir_perms;
+    allow t508n_bootlog metadata_file:dir search;
+    allow t508n_bootlog t508n_bootlog_metadata_file:dir create_dir_perms;
+    allow t508n_bootlog t508n_bootlog_metadata_file:file create_file_perms;
+
+    allow t508n_bootlog self:global_capability2_class_set syslog;
+    allow t508n_bootlog kernel:system syslog_read;
+    allow t508n_bootlog kmsg_device:chr_file r_file_perms;
+    read_logd(t508n_bootlog)
+
+    allow t508n_bootlog proc:dir r_dir_perms;
+    allow t508n_bootlog proc_random:dir r_dir_perms;
+    r_dir_file(t508n_bootlog, domain)
+    allow t508n_bootlog domain:process getattr;
+    dontaudit t508n_bootlog self:capability sys_ptrace;
+    allow t508n_bootlog { proc_uptime proc_mounts proc_stat proc_meminfo proc_random }:file r_file_perms;
+    allow t508n_bootlog block_device:dir r_dir_perms;
+    allow t508n_bootlog block_device:lnk_file r_file_perms;
+    # ls only needs metadata, not raw block-device reads or writes.
+    allow t508n_bootlog dev_type:blk_file getattr;
+
+    # Avoid broad property_type reads: serial numbers and vendor-private props
+    # have explicit neverallows even in debug builds.
+    get_prop(t508n_bootlog, {
+        adbd_prop
+        boot_status_prop
+        boottime_prop
+        bootloader_prop
+        exported_system_prop
+        init_service_status_prop
+        init_service_status_private_prop
+        logd_prop
+        system_prop
+        usb_prop
+        usb_control_prop
+        vold_prop
+        vold_post_fs_data_prop
+        vold_status_prop
+    })
+
+  # Silence noisy ps(1) scans of unrelated app /proc entries and proc_pid_max
+  dontaudit t508n_bootlog proc_pid_max:file read;
+  dontaudit t508n_bootlog domain:dir getattr;
+')
+

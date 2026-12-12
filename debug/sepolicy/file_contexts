@@ -1,0 +1,2 @@
+/system_ext/bin/t508n_bootlog\.sh    u:object_r:t508n_bootlog_exec:s0
+/metadata/boot_debug(/.*)?           u:object_r:t508n_bootlog_metadata_file:s0

@@ -1,0 +1,8 @@
+# Unisoc IMS & extended telephony services registered by com.spreadtrum.ims (radio domain)
+ims_ex                                    u:object_r:radio_service:s0
+ims_ut_ex                                 u:object_r:radio_service:s0
+ims_doze_manager                          u:object_r:radio_service:s0
+iphonesubinfoEx                           u:object_r:radio_service:s0
+phone_ex                                  u:object_r:radio_service:s0
+ismsEx                                    u:object_r:radio_service:s0
+simphonebookEx                            u:object_r:radio_service:s0

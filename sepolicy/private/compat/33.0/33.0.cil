@@ -1,0 +1,4 @@
+(typeattribute ims_bridged_33_0)
+(typeattributeset ims_bridged_33_0 (ims_bridged))
+(typeattribute ims_bridged_exec_33_0)
+(typeattributeset ims_bridged_exec_33_0 (ims_bridged_exec))

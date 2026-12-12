@@ -1,0 +1,12 @@
+sh_binary {
+    name: "t508n_bootlog.sh",
+    src: "t508n_bootlog.sh",
+    system_ext_specific: true,
+}
+
+prebuilt_etc {
+    name: "t508n_bootlog.rc",
+    src: "t508n_bootlog.rc",
+    sub_dir: "init",
+    system_ext_specific: true,
+}
