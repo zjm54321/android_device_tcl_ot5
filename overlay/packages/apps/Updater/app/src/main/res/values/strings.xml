@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="updater_server_url" translatable="false">https://raw.githubusercontent.com/zjm54321/android_device_tcl_ot5/lineage-24.0/updater/ot5.json</string>
+    <string name="menu_changelog_url" translatable="false">https://github.com/zjm54321/android_device_tcl_ot5/commits/lineage-24.0</string>
+    <string name="report_issue_url" translatable="false">https://github.com/zjm54321/android_device_tcl_ot5/issues</string>
+    <string name="header_download_url" translatable="false">sourceforge.net/projects/tcl-t508n</string>
+</resources>

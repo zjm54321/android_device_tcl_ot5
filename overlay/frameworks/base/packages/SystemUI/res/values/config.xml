@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- T508N hardware-accurate Quick Settings tiles (no accelerometer/rotation, NFC, AOD, or wireless powershare) -->
+    <string name="quick_settings_tiles_default" translatable="false">
+        internet,bt,flashlight,dnd,airplane,alarm,battery,hotspot,location,dark,screenrecord,cast
+    </string>
+
+    <string name="quick_settings_tiles_default_split" translatable="false">
+        wifi,bt,cell,flashlight,dnd,airplane,alarm,battery,hotspot,location,dark,screenrecord
+    </string>
+
+    <string name="quick_settings_tiles_stock" translatable="false">
+        internet,wifi,bt,flashlight,dnd,modes_dnd,alarm,airplane,controls,battery,cast,screenrecord,mictoggle,cameratoggle,location,hotspot,inversion,saver,dark,work,night,reduce_brightness,qr_code_scanner,color_correction,font_scaling,record_issue,hearing_devices,notes,cell,caffeine,heads_up,profiles,reading_mode,sync,usb_tether,vpn
+    </string>
+</resources>
