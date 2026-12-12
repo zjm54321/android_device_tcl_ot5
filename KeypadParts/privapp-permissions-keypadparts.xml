@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only permissions whose AOSP protection level includes privileged belong here. -->
+<permissions>
+    <privapp-permissions package="org.lineageos.keypadparts">
+        <permission name="android.permission.WRITE_SECURE_SETTINGS" />
+        <permission name="android.permission.INSTALL_PACKAGES" />
+    </privapp-permissions>
+</permissions>

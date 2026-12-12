@@ -1,0 +1,22 @@
+// SPDX-License-Identifier: Apache-2.0
+android_app {
+    name: "KeypadParts",
+    defaults: ["SettingsLibDefaults"],
+    srcs: ["src/**/*.java"],
+    resource_dirs: ["res"],
+    manifest: "AndroidManifest.xml",
+    system_ext_specific: true,
+    privileged: true,
+    certificate: "platform",
+    platform_apis: true,
+    privapp_allowlist: "privapp-permissions-keypadparts.xml",
+    static_libs: [
+        "androidx.preference_preference",
+        "SettingsLibPreference",
+        "SettingsLibSettingsTheme",
+        "SettingsLibCollapsingToolbarBaseActivity",
+    ],
+    optimize: {
+        proguard_flags_files: ["proguard.flags"],
+    },
+}

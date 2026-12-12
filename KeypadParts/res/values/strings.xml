@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Keypad</string>
+    <string name="settings_summary">Backlight, key shortcuts</string>
+
+    <string name="category_shortcuts">Shortcuts</string>
+    <string name="star_unlock_title">Long-press * to unlock</string>
+    <string name="star_unlock_summary">Hold * on lock screen to unlock</string>
+    <string name="hash_ringer_title">Long-press # to switch ringer mode</string>
+    <string name="hash_ringer_summary">Cycle between ring, vibrate, and silent</string>
+    <string name="right_softkey_smart_del_title">Right key deletes text while typing</string>
+    <string name="right_softkey_smart_del_summary">Acts as Backspace in text fields, Back elsewhere</string>
+
+    <string name="backlight_title">Keypad backlight</string>
+    <string name="backlight_brightness">Brightness</string>
+    <string name="backlight_off">Off</string>
+    <string name="backlight_percent">%1$d%%</string>
+    <string name="backlight_timeout">Auto-off</string>
+    <string name="timeout_5s">5 seconds</string>
+    <string name="timeout_10s">10 seconds</string>
+    <string name="timeout_30s">30 seconds</string>
+    <string name="timeout_60s">1 minute</string>
+    <string name="timeout_always">Always on</string>
+    <string name="timeout_screen">Follow screen</string>
+
+    <string name="category_rear">Rear key</string>
+    <string name="category_function">Function keys</string>
+    <string name="category_navigation">Navigation</string>
+    <string name="category_numbers">Numbers</string>
+    <string name="category_symbols">Symbols</string>
+
+    <string name="short_press">Short press</string>
+    <string name="long_press">Long press</string>
+    <string name="mapping_summary">Short: %1$s · Long: %2$s</string>
+    <string name="action_default_format">Default (%1$s)</string>
+    <string name="action_default">Default</string>
+    <string name="action_none">None</string>
+    <string name="action_torch">Flashlight</string>
+    <string name="action_camera">Camera</string>
+    <string name="action_home">Home</string>
+    <string name="action_back">Back</string>
+    <string name="action_recents">Recents</string>
+    <string name="action_menu">Menu</string>
+    <string name="action_notifications">Notifications</string>
+    <string name="action_screenshot">Screenshot</string>
+    <string name="action_volume_up">Volume up</string>
+    <string name="action_volume_down">Volume down</string>
+    <string name="action_media_play_pause">Play/pause</string>
+    <string name="action_mute_ringer">Mute</string>
+    <string name="action_dialer">Phone</string>
+
+    <string name="key_rear">SOS key</string>
+    <string name="key_menu">Left key (Menu)</string>
+    <string name="key_back">Right key (Back)</string>
+    <string name="key_call">Call key</string>
+    <string name="key_up">Up</string>
+    <string name="key_down">Down</string>
+    <string name="key_left">Left</string>
+    <string name="key_right">Right</string>
+    <string name="key_center">OK</string>
+    <string name="key_0">0</string>
+    <string name="key_1">1</string>
+    <string name="key_2">2</string>
+    <string name="key_3">3</string>
+    <string name="key_4">4</string>
+    <string name="key_5">5</string>
+    <string name="key_6">6</string>
+    <string name="key_7">7</string>
+    <string name="key_8">8</string>
+    <string name="key_9">9</string>
+    <string name="key_star">* key</string>
+    <string name="key_pound"># key</string>
+    <string name="key_name_call">Call</string>
+
+    <string name="speed_dial_title">Speed dial</string>
+    <string name="speed_dial_disabled">Not set</string>
+
+    <string name="ringer_normal">Ring</string>
+    <string name="ringer_vibrate">Vibrate</string>
+    <string name="ringer_silent">Silent</string>
+    <string name="hardware_error">Hardware unavailable</string>
+    <string name="settings_error">Couldn\'t save setting</string>
+    <string name="action_error">Action unavailable</string>
+</resources>

@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <PreferenceCategory
+        android:title="@string/backlight_title"
+        app:iconSpaceReserved="false">
+        <SeekBarPreference
+            android:key="keypad_backlight_level_pct"
+            android:persistent="false"
+            android:defaultValue="50"
+            android:title="@string/backlight_brightness"
+            android:min="0"
+            android:max="100"
+            app:min="0"
+            app:seekBarIncrement="1"
+            app:showSeekBarValue="false"
+            app:updatesContinuously="true"
+            app:iconSpaceReserved="false" />
+        <ListPreference
+            android:key="t508n_kpled_timeout_ms"
+            android:persistent="false"
+            android:title="@string/backlight_timeout"
+            android:entries="@array/timeout_entries"
+            android:entryValues="@array/timeout_values"
+            app:useSimpleSummaryProvider="true"
+            app:iconSpaceReserved="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="category_shortcuts"
+        android:title="@string/category_shortcuts"
+        app:iconSpaceReserved="false">
+        <SwitchPreferenceCompat
+            android:key="star_unlock_keyguard"
+            android:persistent="false"
+            android:title="@string/star_unlock_title"
+            android:summary="@string/star_unlock_summary"
+            android:defaultValue="true"
+            app:iconSpaceReserved="false"
+            app:singleLineTitle="false" />
+        <SwitchPreferenceCompat
+            android:key="hash_ringer_cycle"
+            android:persistent="false"
+            android:title="@string/hash_ringer_title"
+            android:summary="@string/hash_ringer_summary"
+            android:defaultValue="true"
+            app:iconSpaceReserved="false"
+            app:singleLineTitle="false" />
+        <SwitchPreferenceCompat
+            android:key="right_softkey_smart_del"
+            android:persistent="false"
+            android:title="@string/right_softkey_smart_del_title"
+            android:summary="@string/right_softkey_smart_del_summary"
+            android:defaultValue="true"
+            app:iconSpaceReserved="false"
+            app:singleLineTitle="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="category_rear"
+        android:title="@string/category_rear"
+        app:iconSpaceReserved="false" />
+
+    <PreferenceCategory
+        android:key="category_function"
+        android:title="@string/category_function"
+        app:iconSpaceReserved="false" />
+
+    <PreferenceCategory
+        android:key="category_navigation"
+        android:title="@string/category_navigation"
+        app:iconSpaceReserved="false" />
+
+    <PreferenceCategory
+        android:key="category_numbers"
+        android:title="@string/category_numbers"
+        app:iconSpaceReserved="false" />
+
+    <PreferenceCategory
+        android:key="category_symbols"
+        android:title="@string/category_symbols"
+        app:iconSpaceReserved="false" />
+
+</PreferenceScreen>
