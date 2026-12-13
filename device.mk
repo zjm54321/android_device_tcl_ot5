@@ -58,7 +58,8 @@ PRODUCT_SOONG_NAMESPACES += \
 
 # TCL T508N Hardware Settings & KeyHandler (SOS/shortcuts, Torch, Keypad Backlight, * Keypad Lock)
 PRODUCT_PACKAGES += \
-    KeypadParts
+    KeypadParts \
+    libshim_vt_ui
 
 # Persistent boot-to-file logger for userdebug builds only (completely omitted in user release builds)
 ifeq ($(TARGET_BUILD_VARIANT),userdebug)

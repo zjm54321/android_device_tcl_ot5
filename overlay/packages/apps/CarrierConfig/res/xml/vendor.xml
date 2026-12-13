@@ -1,7 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <carrier_config_list>
-    <!-- China carriers (MCC 460): align 5G NR RSRP bar thresholds with local network standard
-         instead of AOSP default [-110, -90, -80, -65] which shows -90 dBm as 2/4 bars. -->
+    <!-- Global defaults for TCL T508N (UMS9620) VoLTE / 5G VoNR / ViLTE Video Calling / UT -->
+    <carrier_config>
+        <boolean name="carrier_volte_available_bool" value="true" />
+        <boolean name="carrier_volte_provisioned_bool" value="true" />
+        <boolean name="carrier_vt_available_bool" value="true" />
+        <boolean name="carrier_supports_ss_over_ut_bool" value="true" />
+        <boolean name="editable_enhanced_4g_lte_bool" value="true" />
+        <boolean name="enhanced_4g_lte_on_by_default_bool" value="true" />
+        <boolean name="vonr_enabled_bool" value="true" />
+        <boolean name="vonr_on_by_default_bool" value="true" />
+        <boolean name="vonr_setting_visibility_bool" value="true" />
+    </carrier_config>
+    <!-- China mainland (CMCC/CU/CT/CBN) 5G NR RSRP bar calibration + VoLTE/VoNR/ViLTE -->
     <carrier_config mcc="460">
         <int-array name="5g_nr_ssrsrp_thresholds_int_array" num="4">
             <item value="-120" />
@@ -9,5 +20,14 @@
             <item value="-100" />
             <item value="-90" />
         </int-array>
+        <boolean name="carrier_volte_available_bool" value="true" />
+        <boolean name="carrier_volte_provisioned_bool" value="true" />
+        <boolean name="carrier_vt_available_bool" value="true" />
+        <boolean name="carrier_supports_ss_over_ut_bool" value="true" />
+        <boolean name="editable_enhanced_4g_lte_bool" value="true" />
+        <boolean name="enhanced_4g_lte_on_by_default_bool" value="true" />
+        <boolean name="vonr_enabled_bool" value="true" />
+        <boolean name="vonr_on_by_default_bool" value="true" />
+        <boolean name="vonr_setting_visibility_bool" value="true" />
     </carrier_config>
 </carrier_config_list>

@@ -5,7 +5,7 @@
     <PreferenceCategory
         android:title="@string/backlight_title"
         app:iconSpaceReserved="false">
-        <SeekBarPreference
+        <com.android.settingslib.widget.SliderPreference
             android:key="keypad_backlight_level_pct"
             android:persistent="false"
             android:defaultValue="50"

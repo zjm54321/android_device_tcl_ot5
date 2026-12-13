@@ -13,7 +13,7 @@
 
     <string name="backlight_title">键盘背光</string>
     <string name="backlight_brightness">亮度</string>
-    <string name="backlight_off">关闭</string>
+    <string name="backlight_off">已关闭</string>
     <string name="backlight_percent">%1$d%%</string>
     <string name="backlight_timeout">自动熄灭</string>
     <string name="timeout_5s">5 秒</string>

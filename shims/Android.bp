@@ -1,0 +1,9 @@
+// SPDX-License-Identifier: Apache-2.0
+cc_library_shared {
+    name: "libshim_vt_ui",
+    system_ext_specific: true,
+    srcs: ["libshim_vt_ui.cpp"],
+    shared_libs: ["libui", "libbase", "libutils"],
+    compile_multilib: "64",
+    cflags: ["-fvisibility=hidden", "-fvisibility-inlines-hidden"],
+}

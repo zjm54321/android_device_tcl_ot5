@@ -26,4 +26,10 @@
     <bool name="config_satellite_should_notify_availability">false</bool>
     <string name="config_satellite_service_package" translatable="false"></string>
     <string-array name="config_satellite_providers" translatable="false" />
+
+    <!-- Enable IMS VoLTE and VoLTE/5G VoNR Video Calling (ViLTE/ViNR) -->
+    <bool name="config_device_volte_available">true</bool>
+    <bool name="config_carrier_volte_available">true</bool>
+    <bool name="config_device_vt_available">true</bool>
+    <bool name="config_carrier_vt_available">true</bool>
 </resources>

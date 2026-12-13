@@ -166,10 +166,18 @@ index 22d119a..fb8c208 100644
      /** Updates whether to use pin hinting or not. */
      void updatePinHinting() {
 diff --git a/packages/SystemUI/src/com/android/systemui/flashlight/data/repository/FlashlightRepository.kt b/packages/SystemUI/src/com/android/systemui/flashlight/data/repository/FlashlightRepository.kt
-index 14065ee..6e2b103 100644
+index 14065ee..b765b44 100644
 --- a/packages/SystemUI/src/com/android/systemui/flashlight/data/repository/FlashlightRepository.kt
 +++ b/packages/SystemUI/src/com/android/systemui/flashlight/data/repository/FlashlightRepository.kt
-@@ -112,6 +112,47 @@ constructor(
+@@ -53,6 +53,7 @@ import kotlinx.coroutines.flow.StateFlow
+ import kotlinx.coroutines.flow.firstOrNull
+ import kotlinx.coroutines.flow.flatMapLatest
+ import kotlinx.coroutines.flow.flowOf
++import kotlinx.coroutines.flow.drop
+ import kotlinx.coroutines.flow.onEach
+ import kotlinx.coroutines.flow.stateIn
+ import kotlinx.coroutines.launch
+@@ -112,6 +113,36 @@ constructor(
          }
      }
  
@@ -203,35 +211,38 @@ index 14065ee..6e2b103 100644
 +        }
 +    }
 +
-+    private val sysfsTorchObserver by lazy {
-+        object : android.os.FileObserver(
-+            sysfsTorchFile,
-+            android.os.FileObserver.CLOSE_WRITE or android.os.FileObserver.MODIFY,
-+        ) {
-+            override fun onEvent(event: Int, path: String?) {
-+                bgScope.launch { updateSysfsTorchState() }
-+            }
-+        }
-+    }
-+
      private val flashlightInfo = MutableStateFlow<FlashlightInfo>(FlashlightInfo.NotSupported)
  
      private var canAttemptReconnect = AtomicBoolean(true)
-@@ -126,6 +167,13 @@ constructor(
+@@ -126,6 +157,27 @@ constructor(
          }
          dumpManager.registerNormalDumpable(javaClass.simpleName, this)
          bgScope.launch {
 +            if (useSysfsTorch) {
 +                _deviceSupportsFlashlight = true
-+                sysfsTorchObserver.startWatching()
 +                updateSysfsTorchState()
 +                flashlightInfo.emit(FlashlightInfo.Supported.LoadedSuccessfully("sysfs", null, null))
++                bgScope.launch {
++                    secureSettings
++                        .intSetting("t508n_torch_toggle_seq", 0)
++                        .drop(1)
++                        .collect {
++                            val next = !readSysfsTorchEnabled()
++                            if (writeSysfsTorchEnabled(next)) {
++                                updateSysfsTorchState()
++                                secureSettings.setInt(
++                                    Settings.Secure.FLASHLIGHT_ENABLED,
++                                    if (next) 1 else 0,
++                                )
++                            }
++                        }
++                }
 +                return@launch
 +            }
              _deviceSupportsFlashlight =
                  packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_FLASH)
              if (!_deviceSupportsFlashlight) {
-@@ -357,7 +405,8 @@ constructor(
+@@ -357,7 +409,8 @@ constructor(
  
                      is FlashlightInfo.Supported.ErrorLoading -> reconnectFlow
  
@@ -241,7 +252,7 @@ index 14065ee..6e2b103 100644
                  }
              }
              .onEach {
-@@ -388,6 +437,12 @@ constructor(
+@@ -388,6 +441,12 @@ constructor(
  
      override fun setEnabled(enabled: Boolean) {
          bgScope.launch {
@@ -283,7 +294,7 @@ index 78b0da5..26c6d45 100644
                  && Flags.pressAnyKeyToAccessBouncer2()
                  && mBouncerInteractor.isImproveLargeScreenInteractionEnabled()) {
 diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/policy/FlashlightControllerImpl.java b/packages/SystemUI/src/com/android/systemui/statusbar/policy/FlashlightControllerImpl.java
-index c290861..11131ee 100644
+index c290861..9340b77 100644
 --- a/packages/SystemUI/src/com/android/systemui/statusbar/policy/FlashlightControllerImpl.java
 +++ b/packages/SystemUI/src/com/android/systemui/statusbar/policy/FlashlightControllerImpl.java
 @@ -60,6 +60,10 @@ public class FlashlightControllerImpl implements FlashlightController {
@@ -293,11 +304,11 @@ index c290861..11131ee 100644
 +    private static final String SYSFS_TORCH_PATH = "/sys/class/leds/torch/brightness";
 +
 +    private final boolean mUseSysfsTorch;
-+    private android.os.FileObserver mSysfsTorchObserver;
++    private android.database.ContentObserver mSysfsTorchObserver;
  
      private final CameraManager mCameraManager;
      private final Executor mExecutor;
-@@ -96,20 +100,80 @@ public class FlashlightControllerImpl implements FlashlightController {
+@@ -96,20 +100,79 @@ public class FlashlightControllerImpl implements FlashlightController {
          mDumpManager = dumpManager;
          mBroadcastSender = broadcastSender;
  
@@ -357,15 +368,14 @@ index c290861..11131ee 100644
 +                    mSecureSettings.putInt(Secure.FLASHLIGHT_ENABLED, enabled ? 1 : 0);
 +                    dispatchAvailabilityChanged(true);
 +                    dispatchModeChanged(enabled);
-+                    mSysfsTorchObserver = new android.os.FileObserver(
-+                            new java.io.File(SYSFS_TORCH_PATH),
-+                            android.os.FileObserver.CLOSE_WRITE | android.os.FileObserver.MODIFY) {
++                    mSysfsTorchObserver = new android.database.ContentObserver(null) {
 +                        @Override
-+                        public void onEvent(int event, String path) {
++                        public void onChange(boolean selfChange) {
 +                            mExecutor.execute(FlashlightControllerImpl.this::updateSysfsTorchState);
 +                        }
 +                    };
-+                    mSysfsTorchObserver.startWatching();
++                    mSecureSettings.registerContentObserverSync(
++                            Secure.FLASHLIGHT_ENABLED, mSysfsTorchObserver);
 +                    updateSysfsTorchState();
 +                });
 +            } else {
@@ -381,7 +391,7 @@ index c290861..11131ee 100644
          try {
              mCameraId.set(getCameraId());
          } catch (Throwable e) {
-@@ -124,6 +188,20 @@ public class FlashlightControllerImpl implements FlashlightController {
+@@ -124,6 +187,20 @@ public class FlashlightControllerImpl implements FlashlightController {
  
      public void setFlashlight(boolean enabled) {
          if (!mHasFlashlight) return;
@@ -472,33 +482,8 @@ index 36d0f05..1457665 100644
 +-keep class com.android.server.inputmethod.InputMethodManagerService$LocalServiceImpl {
 +    public boolean isFocusedEditorEditable();
 +}
-diff --git a/telephony/java/android/telephony/TelephonyManager.java b/telephony/java/android/telephony/TelephonyManager.java
-index 5265edd..cd188b8 100644
---- a/telephony/java/android/telephony/TelephonyManager.java
-+++ b/telephony/java/android/telephony/TelephonyManager.java
-@@ -6406,6 +6406,20 @@ public class TelephonyManager {
-         }
-     }
- 
-+    /**
-+     * Backward-compatibility helper for legacy IMS packages querying call state by SIM slot.
-+     * @hide
-+     */
-+    @android.compat.annotation.UnsupportedAppUsage
-+    public @CallState int getCallStateForSlot(int slotIndex) {
-+        int[] subIds = SubscriptionManager.getSubId(slotIndex);
-+        if (subIds == null || subIds.length == 0
-+                || !SubscriptionManager.isValidSubscriptionId(subIds[0])) {
-+            return CALL_STATE_IDLE;
-+        }
-+        return getCallState(subIds[0]);
-+    }
-+
-     /** Data connection activity: No traffic. */
-     public static final int DATA_ACTIVITY_NONE = 0x00000000;
-     /** Data connection activity: Currently receiving IP PPP traffic. */
 diff --git a/telephony/java/android/telephony/SubscriptionInfo.java b/telephony/java/android/telephony/SubscriptionInfo.java
-index e54472b..585b2fc 100644
+index e54472b..5eabb69 100644
 --- a/telephony/java/android/telephony/SubscriptionInfo.java
 +++ b/telephony/java/android/telephony/SubscriptionInfo.java
 @@ -1910,4 +1910,13 @@ public class SubscriptionInfo implements Parcelable {
@@ -516,7 +501,7 @@ index e54472b..585b2fc 100644
 +    }
  }
 diff --git a/telephony/java/android/telephony/SubscriptionManager.java b/telephony/java/android/telephony/SubscriptionManager.java
-index 0583761..050c77a 100644
+index 0583761..729f36e 100644
 --- a/telephony/java/android/telephony/SubscriptionManager.java
 +++ b/telephony/java/android/telephony/SubscriptionManager.java
 @@ -5443,4 +5443,22 @@ public class SubscriptionManager {
@@ -542,3 +527,28 @@ index 0583761..050c77a 100644
 +        return getPhoneId(getDefaultDataSubscriptionId());
 +    }
  }
+diff --git a/telephony/java/android/telephony/TelephonyManager.java b/telephony/java/android/telephony/TelephonyManager.java
+index 5265edd..8cffd8e 100644
+--- a/telephony/java/android/telephony/TelephonyManager.java
++++ b/telephony/java/android/telephony/TelephonyManager.java
+@@ -6406,6 +6406,20 @@ public class TelephonyManager {
+         }
+     }
+ 
++    /**
++     * Backward-compatibility helper for legacy IMS packages querying call state by SIM slot.
++     * @hide
++     */
++    @android.compat.annotation.UnsupportedAppUsage
++    public @CallState int getCallStateForSlot(int slotIndex) {
++        int[] subIds = SubscriptionManager.getSubId(slotIndex);
++        if (subIds == null || subIds.length == 0
++                || !SubscriptionManager.isValidSubscriptionId(subIds[0])) {
++            return CALL_STATE_IDLE;
++        }
++        return getCallState(subIds[0]);
++    }
++
+     /** Data connection activity: No traffic. */
+     public static final int DATA_ACTIVITY_NONE = 0x00000000;
+     /** Data connection activity: Currently receiving IP PPP traffic. */

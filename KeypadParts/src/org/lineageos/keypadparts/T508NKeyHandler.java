@@ -151,6 +151,13 @@ public final class T508NKeyHandler implements DeviceKeyHandler {
         if (!mInteractive && !"rear".equals(key.id) && !mPresses.containsKey(key.id)) {
             return event;
         }
+        if (key.keyCode == KeyEvent.KEYCODE_POUND && isFocusedEditorEditable()) {
+            Press pending = mPresses.remove(key.id);
+            if (pending != null) {
+                cancelTimer(pending);
+            }
+            return event;
+        }
         Press press = mPresses.get(key.id);
         // Pair repeats and release with the initial Delete even if focus or settings change.
         if (press != null && press.matches(event) && press.smartDelete) {
@@ -291,6 +298,10 @@ public final class T508NKeyHandler implements DeviceKeyHandler {
     }
 
     private void fireLongPressLocked(Press press) {
+        if (press.key.keyCode == KeyEvent.KEYCODE_POUND && isFocusedEditorEditable()) {
+            press.cancelled = true;
+            return;
+        }
         if (!press.longFired && !press.cancelled) {
             press.longFired = true;
             postAction(press.longAction, press.number);
@@ -312,7 +323,7 @@ public final class T508NKeyHandler implements DeviceKeyHandler {
                         dismissKeyguard();
                         break;
                     case "torch":
-                        if (!TorchController.toggleTorch()) {
+                        if (!TorchController.toggleTorch(mContext)) {
                             showToast(R.string.hardware_error);
                         }
                         break;

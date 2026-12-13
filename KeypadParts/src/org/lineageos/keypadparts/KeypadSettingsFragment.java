@@ -10,10 +10,10 @@ import android.widget.Toast;
 import androidx.preference.ListPreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceCategory;
-import androidx.preference.SeekBarPreference;
 import androidx.preference.SwitchPreferenceCompat;
 
 import com.android.settingslib.widget.SettingsBasePreferenceFragment;
+import com.android.settingslib.widget.SliderPreference;
 
 /** Keypad preferences backed by secure settings. */
 public final class KeypadSettingsFragment extends SettingsBasePreferenceFragment {
@@ -29,11 +29,17 @@ public final class KeypadSettingsFragment extends SettingsBasePreferenceFragment
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
         setPreferencesFromResource(R.xml.keypad_preferences, rootKey);
 
-        SeekBarPreference brightness = findPreference(KeypadSettings.BACKLIGHT_LEVEL_PERCENT);
+        SliderPreference brightness = findPreference(KeypadSettings.BACKLIGHT_LEVEL_PERCENT);
         if (brightness != null) {
+            brightness.setMin(0);
+            brightness.setMax(100);
+            brightness.setSliderIncrement(1);
+            brightness.setUpdatesContinuously(true);
+            brightness.setShowSliderValue(false);
+            brightness.setTickVisible(false);
             brightness.setOnPreferenceChangeListener((preference, value) -> {
                 int percent = KeypadBacklightManager.clampPercent((Integer) value);
-                if (!saveInt(preference.getKey(), percent)) {
+                if (!saveInt(KeypadSettings.BACKLIGHT_LEVEL_PERCENT, percent)) {
                     return false;
                 }
                 updateBacklightUi(percent);
@@ -107,7 +113,7 @@ public final class KeypadSettingsFragment extends SettingsBasePreferenceFragment
 
     private void loadSettings() {
         KeypadSettings.Config config = new KeypadSettings.Config(resolver());
-        SeekBarPreference brightness = findPreference(KeypadSettings.BACKLIGHT_LEVEL_PERCENT);
+        SliderPreference brightness = findPreference(KeypadSettings.BACKLIGHT_LEVEL_PERCENT);
         if (brightness != null) {
             brightness.setValue(config.backlightPercent);
         }
@@ -153,7 +159,7 @@ public final class KeypadSettingsFragment extends SettingsBasePreferenceFragment
     }
 
     private void updateBacklightUi(int percent) {
-        SeekBarPreference brightness = findPreference(KeypadSettings.BACKLIGHT_LEVEL_PERCENT);
+        SliderPreference brightness = findPreference(KeypadSettings.BACKLIGHT_LEVEL_PERCENT);
         if (brightness != null) {
             brightness.setSummary(percent == 0 ? getString(R.string.backlight_off)
                     : getString(R.string.backlight_percent, percent));
