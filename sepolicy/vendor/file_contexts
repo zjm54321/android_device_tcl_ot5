@@ -1,0 +1,7 @@
+# Device nodes required by enforcing user-build Recovery & fastbootd
+# (prebuilt vendor.img provides its own vendor_file_contexts for normal boot;
+#  this file feeds vendor_boot's recovery vendor_file_contexts).
+/dev/dri(/.*)?                u:object_r:graphics_device:s0
+/dev/block/by-name/super      u:object_r:super_block_device:s0
+/dev/block/by-name/metadata   u:object_r:metadata_block_device:s0
+/dev/block/by-name/userdata   u:object_r:userdata_block_device:s0

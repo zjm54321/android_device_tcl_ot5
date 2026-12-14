@@ -1,0 +1,2 @@
+# Label standalone 1-wire backlight sysfs node as sysfs_leds for enforcing Recovery
+genfscon sysfs /devices/platform/backlight u:object_r:sysfs_leds:s0
