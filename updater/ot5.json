@@ -1,12 +1,12 @@
 {
   "response": [
     {
-      "datetime": 1797090069,
-      "filename": "lineage-24.0-20261212-UNOFFICIAL-ot5.zip",
-      "id": "a7affdae2b09d2315c230b97d6e11381fb61d684acf23c6aa4af265041b6a7ce",
+      "datetime": 1797226095,
+      "filename": "lineage-24.0-20261214-UNOFFICIAL-ot5.zip",
+      "id": "0c2f9d10a8ceb09129a70083f46d85a378b7b994ae6fb8a962fa6c3b9816f6b0",
       "romtype": "UNOFFICIAL",
-      "size": 1536080094,
-      "url": "https://sourceforge.net/projects/tcl-t508n/files/LineageOS-24.0/lineage-24.0-20261212-UNOFFICIAL-ot5.zip/download",
+      "size": 1532878348,
+      "url": "https://github.com/zjm54321/android_device_tcl_ot5/releases/download/lineage-24.0-20261214/lineage-24.0-20261214-UNOFFICIAL-ot5.zip",
       "version": "24.0"
     }
   ]
