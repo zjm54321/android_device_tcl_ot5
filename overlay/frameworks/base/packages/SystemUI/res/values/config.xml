@@ -17,7 +17,7 @@
         internet,wifi,bt,flashlight,dnd,modes_dnd,alarm,airplane,controls,battery,cast,screenrecord,mictoggle,cameratoggle,location,hotspot,inversion,saver,dark,work,night,reduce_brightness,qr_code_scanner,color_correction,font_scaling,record_issue,hearing_devices,notes,cell,caffeine,heads_up,profiles,reading_mode,sync,usb_tether,vpn
     </string>
 
-    <!-- Align 3-button navigation bar directly above T508N physical LSK (Back), D-pad/OK (Center), and RSK (Menu/Recents). Gesture mode uses config_navBarLayoutHandle untouched. -->
-    <string name="config_navBarLayout" translatable="false">left[.15W],back[1WC];home;recent[1WC],right[.15W]</string>
-    <string name="config_navBarLayoutQuickstep" translatable="false">left[.15W],back[1WC];home;recent[1WC],right[.15W]</string>
+    <!-- Align 3-button navigation bar directly above T508N physical LSK (~11%, Back), D-pad/OK (50%, Center), and RSK (~89%, Menu/Recents). Gesture mode uses config_navBarLayoutHandle untouched. -->
+    <string name="config_navBarLayout" translatable="false">back[72A];home;recent[72A]</string>
+    <string name="config_navBarLayoutQuickstep" translatable="false">back[72A];home;recent[72A]</string>
 </resources>
