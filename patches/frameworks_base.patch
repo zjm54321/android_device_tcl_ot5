@@ -19,152 +19,6 @@ index 85e26d0..b36191f 100644
                  return true;
              }
              return super.onKeyDown(keyCode, event);
-diff --git a/packages/SystemUI/src/com/android/keyguard/KeyguardPINView.java b/packages/SystemUI/src/com/android/keyguard/KeyguardPINView.java
-index 4bfb3b3..c2f5380 100644
---- a/packages/SystemUI/src/com/android/keyguard/KeyguardPINView.java
-+++ b/packages/SystemUI/src/com/android/keyguard/KeyguardPINView.java
-@@ -110,6 +110,7 @@ public class KeyguardPINView extends KeyguardPinBasedInputView {
-         } else {
-             mContainerConstraintLayout = findViewById(R.id.pin_container);
-         }
-+        hideVirtualNumPad();
-     }
- 
- 
-@@ -184,6 +185,7 @@ public class KeyguardPINView extends KeyguardPinBasedInputView {
-         } else {
-             updateHalfFoldedGuideline();
-         }
-+        hideVirtualNumPad();
-     }
- 
-     private void updateHalfFoldedConstraints() {
-@@ -247,6 +249,7 @@ public class KeyguardPINView extends KeyguardPinBasedInputView {
-             mContainerMotionLayout.setMaxWidth(getResources()
-                     .getDimensionPixelSize(R.dimen.keyguard_security_width));
-         }
-+        hideVirtualNumPad();
-     }
- 
-     @Override
-@@ -277,6 +280,72 @@ public class KeyguardPINView extends KeyguardPinBasedInputView {
-                 new View[]{
-                         null, mEcaView, null
-                 }};
-+        hideVirtualNumPad();
-+    }
-+
-+    private void hideVirtualNumPad() {
-+        View flow = findViewById(R.id.flow1);
-+        if (flow != null) {
-+            flow.setVisibility(View.GONE);
-+        }
-+        if (mViews != null) {
-+            for (int row = 1; row < 5; row++) {
-+                for (int col = 0; col < 3; col++) {
-+                    View key = mViews[row][col];
-+                    if (key != null) {
-+                        key.setVisibility(View.GONE);
-+                        key.setFocusable(false);
-+                    }
-+                }
-+            }
-+        }
-+        int[] hiddenIds = new int[]{
-+                R.id.flow1, R.id.key0, R.id.key1, R.id.key2, R.id.key3,
-+                R.id.key4, R.id.key5, R.id.key6, R.id.key7, R.id.key8,
-+                R.id.key9, R.id.delete_button, R.id.key_enter
-+        };
-+        if (mContainerMotionLayout != null) {
-+            int[] stateIds = new int[]{
-+                    R.id.single_constraints,
-+                    R.id.split_constraints,
-+                    R.id.half_folded_single_constraints
-+            };
-+            for (int stateId : stateIds) {
-+                ConstraintSet cs = mContainerMotionLayout.getConstraintSet(stateId);
-+                if (cs == null) continue;
-+                for (int id : hiddenIds) {
-+                    cs.setVisibility(id, View.GONE);
-+                    cs.setAlpha(id, 0f);
-+                }
-+                cs.clear(R.id.row0, ConstraintSet.TOP);
-+                cs.clear(R.id.row0, ConstraintSet.BOTTOM);
-+                cs.clear(R.id.row0, ConstraintSet.START);
-+                cs.clear(R.id.row0, ConstraintSet.END);
-+                cs.connect(R.id.row0, ConstraintSet.TOP, ConstraintSet.PARENT_ID, ConstraintSet.TOP);
-+                cs.connect(R.id.row0, ConstraintSet.BOTTOM, ConstraintSet.PARENT_ID, ConstraintSet.BOTTOM);
-+                cs.connect(R.id.row0, ConstraintSet.START, ConstraintSet.PARENT_ID, ConstraintSet.START);
-+                cs.connect(R.id.row0, ConstraintSet.END, ConstraintSet.PARENT_ID, ConstraintSet.END);
-+                cs.setVerticalBias(R.id.row0, 0.45f);
-+                mContainerMotionLayout.updateState(stateId, cs);
-+            }
-+        } else if (mContainerConstraintLayout != null) {
-+            ConstraintSet cs = new ConstraintSet();
-+            cs.clone(mContainerConstraintLayout);
-+            for (int id : hiddenIds) {
-+                cs.setVisibility(id, View.GONE);
-+                cs.setAlpha(id, 0f);
-+            }
-+            cs.clear(R.id.row0, ConstraintSet.TOP);
-+            cs.clear(R.id.row0, ConstraintSet.BOTTOM);
-+            cs.clear(R.id.row0, ConstraintSet.START);
-+            cs.clear(R.id.row0, ConstraintSet.END);
-+            cs.connect(R.id.row0, ConstraintSet.TOP, ConstraintSet.PARENT_ID, ConstraintSet.TOP);
-+            cs.connect(R.id.row0, ConstraintSet.BOTTOM, ConstraintSet.PARENT_ID, ConstraintSet.BOTTOM);
-+            cs.connect(R.id.row0, ConstraintSet.START, ConstraintSet.PARENT_ID, ConstraintSet.START);
-+            cs.connect(R.id.row0, ConstraintSet.END, ConstraintSet.PARENT_ID, ConstraintSet.END);
-+            cs.setVerticalBias(R.id.row0, 0.45f);
-+            cs.applyTo(mContainerConstraintLayout);
-+        }
-     }
- 
-     protected void updatePinScrambling(boolean scramblePin) {
-diff --git a/packages/SystemUI/src/com/android/keyguard/KeyguardPinViewController.java b/packages/SystemUI/src/com/android/keyguard/KeyguardPinViewController.java
-index 22d119a..fb8c208 100644
---- a/packages/SystemUI/src/com/android/keyguard/KeyguardPinViewController.java
-+++ b/packages/SystemUI/src/com/android/keyguard/KeyguardPinViewController.java
-@@ -119,7 +119,7 @@ public class KeyguardPinViewController
-         if (isAutoPinConfirmEnabledInSettings()) {
-             updateAutoConfirmationState();
-             if (mPasswordEntry.getText().length() == mPinLength
--                    && mOkButton.getVisibility() == View.INVISIBLE) {
-+                    && !mDisabledAutoConfirmation) {
-                 mUiEventLogger.log(PinBouncerUiEvent.ATTEMPT_UNLOCK_WITH_AUTO_CONFIRM_FEATURE);
-                 verifyPasswordAndUnlock();
-             }
-@@ -165,11 +165,7 @@ public class KeyguardPinViewController
-      * Updates the visibility of the OK button for auto confirm feature
-      */
-     private void updateOKButtonVisibility() {
--        if (isAutoPinConfirmEnabledInSettings() && !mDisabledAutoConfirmation) {
--            mOkButton.setVisibility(View.INVISIBLE);
--        } else {
--            mOkButton.setVisibility(View.VISIBLE);
--        }
-+        mOkButton.setVisibility(View.GONE);
-     }
- 
-     /**
-@@ -177,17 +173,7 @@ public class KeyguardPinViewController
-      * Visibility changes are only for auto confirmation configuration.
-      */
-     private void updateBackSpaceVisibility() {
--        boolean isAutoConfirmation = isAutoPinConfirmEnabledInSettings();
--        mBackspaceKey.setTransparentMode(/* isTransparentMode= */
--                isAutoConfirmation && !mDisabledAutoConfirmation);
--        if (isAutoConfirmation) {
--            if (mPasswordEntry.getText().length() > 0
--                    || mDisabledAutoConfirmation) {
--                mBackspaceKey.setVisibility(View.VISIBLE);
--            } else {
--                mBackspaceKey.setVisibility(View.INVISIBLE);
--            }
--        }
-+        mBackspaceKey.setVisibility(View.GONE);
-     }
-     /** Updates whether to use pin hinting or not. */
-     void updatePinHinting() {
 diff --git a/packages/SystemUI/src/com/android/systemui/flashlight/data/repository/FlashlightRepository.kt b/packages/SystemUI/src/com/android/systemui/flashlight/data/repository/FlashlightRepository.kt
 index 14065ee..b765b44 100644
 --- a/packages/SystemUI/src/com/android/systemui/flashlight/data/repository/FlashlightRepository.kt
@@ -431,41 +285,6 @@ index ad9e18b..af9f534 100644
      /**
       * Fake implementation of {@link InputMethodManagerInternal}. All the methods do nothing.
       */
-diff --git a/services/core/java/com/android/server/inputmethod/InputMethodManagerService.java b/services/core/java/com/android/server/inputmethod/InputMethodManagerService.java
-index c7ba665..1d564e4 100644
---- a/services/core/java/com/android/server/inputmethod/InputMethodManagerService.java
-+++ b/services/core/java/com/android/server/inputmethod/InputMethodManagerService.java
-@@ -4223,6 +4223,8 @@ public final class InputMethodManagerService implements IInputMethodManagerImpl.
- 
-         final boolean sameWindowFocused = userData.mImeBindingState.mFocusedWindow == windowToken;
-         final boolean isTextEditor = (startInputFlags & StartInputFlags.IS_TEXT_EDITOR) != 0;
-+        mCurFocusedEditorEditable = isTextEditor && editorInfo != null
-+                && editorInfo.inputType != android.text.InputType.TYPE_NULL;
-         final boolean isStartInputByWindowGainFocus =
-                 (startInputFlags & StartInputFlags.WINDOW_GAINED_FOCUS) != 0;
-         final int toolType = editorInfo != null
-@@ -6174,6 +6176,8 @@ public final class InputMethodManagerService implements IInputMethodManagerImpl.
-         LocalServices.addService(InputMethodManagerInternal.class, mInputMethodManagerInternal);
-     }
- 
-+    private volatile boolean mCurFocusedEditorEditable;
-+
-     private final class LocalServiceImpl extends InputMethodManagerInternal {
- 
-         @ImfLockFree
-@@ -6466,6 +6470,12 @@ public final class InputMethodManagerService implements IInputMethodManagerImpl.
-                 return userData.mComputerControlInputConnectionMap.get(displayId);
-             }
-         }
-+
-+        @ImfLockFree
-+        @Override
-+        public boolean isFocusedEditorEditable() {
-+            return mCurFocusedEditorEditable;
-+        }
-     }
- 
-     @BinderThread
 diff --git a/services/proguard.flags b/services/proguard.flags
 index 36d0f05..1457665 100644
 --- a/services/proguard.flags
@@ -552,26 +371,291 @@ index 5265edd..8cffd8e 100644
      /** Data connection activity: No traffic. */
      public static final int DATA_ACTIVITY_NONE = 0x00000000;
      /** Data connection activity: Currently receiving IP PPP traffic. */
+diff --git a/packages/SystemUI/src/com/android/keyguard/KeyguardPINView.java b/packages/SystemUI/src/com/android/keyguard/KeyguardPINView.java
+index 4bfb3b3..38e214a 100644
+--- a/packages/SystemUI/src/com/android/keyguard/KeyguardPINView.java
++++ b/packages/SystemUI/src/com/android/keyguard/KeyguardPINView.java
+@@ -33,6 +33,7 @@ import android.content.res.Configuration;
+ import android.util.AttributeSet;
+ import android.util.MathUtils;
+ import android.view.View;
++import android.view.ViewGroup;
+ import android.view.animation.AnimationUtils;
+ import android.view.animation.Interpolator;
+ 
+@@ -110,6 +111,7 @@ public class KeyguardPINView extends KeyguardPinBasedInputView {
+         } else {
+             mContainerConstraintLayout = findViewById(R.id.pin_container);
+         }
++        hideVirtualNumPad();
+     }
+ 
+ 
+@@ -184,6 +186,7 @@ public class KeyguardPINView extends KeyguardPinBasedInputView {
+         } else {
+             updateHalfFoldedGuideline();
+         }
++        hideVirtualNumPad();
+     }
+ 
+     private void updateHalfFoldedConstraints() {
+@@ -247,6 +250,7 @@ public class KeyguardPINView extends KeyguardPinBasedInputView {
+             mContainerMotionLayout.setMaxWidth(getResources()
+                     .getDimensionPixelSize(R.dimen.keyguard_security_width));
+         }
++        hideVirtualNumPad();
+     }
+ 
+     @Override
+@@ -277,6 +281,127 @@ public class KeyguardPINView extends KeyguardPinBasedInputView {
+                 new View[]{
+                         null, mEcaView, null
+                 }};
++        hideVirtualNumPad();
++    }
++
++    private void hideVirtualNumPad() {
++        final float d = getResources().getDisplayMetrics().density;
++        final int pinHeightPx = Math.round(48f * d);
++        final int delWidthPx = Math.round(72f * d);
++        final int delHeightPx = Math.round(44f * d);
++        final int delGapPx = Math.round(16f * d);
++        final int ecaBottomPx = getResources().getDimensionPixelSize(
++                R.dimen.keyguard_eca_bottom_margin);
++
++        // Compact, truly horizontally centered PIN entry row (clears stock 72dp right margin).
++        View pinEntry = findViewById(R.id.pinEntry);
++        if (pinEntry != null && pinEntry.getLayoutParams() instanceof ViewGroup.MarginLayoutParams) {
++            ViewGroup.MarginLayoutParams lp =
++                    (ViewGroup.MarginLayoutParams) pinEntry.getLayoutParams();
++            lp.height = pinHeightPx;
++            lp.rightMargin = 0;
++            lp.setMarginEnd(0);
++            pinEntry.setLayoutParams(lp);
++        }
++
++        View flow = findViewById(R.id.flow1);
++        if (flow != null) {
++            flow.setVisibility(View.GONE);
++        }
++
++        int[] hiddenIds = new int[]{
++                R.id.flow1, R.id.key0, R.id.key1, R.id.key2, R.id.key3,
++                R.id.key4, R.id.key5, R.id.key6, R.id.key7, R.id.key8,
++                R.id.key9, R.id.key_enter
++        };
++        for (int id : hiddenIds) {
++            View v = findViewById(id);
++            if (v != null) {
++                v.setVisibility(View.GONE);
++                v.setFocusable(false);
++            }
++        }
++        View delBtn = findViewById(R.id.delete_button);
++        if (delBtn != null) {
++            delBtn.setVisibility(View.VISIBLE);
++            delBtn.setAlpha(1f);
++        }
++
++        if (mContainerMotionLayout != null) {
++            int[] stateIds = new int[]{
++                    R.id.single_constraints,
++                    R.id.split_constraints,
++                    R.id.half_folded_single_constraints
++            };
++            for (int stateId : stateIds) {
++                ConstraintSet cs = mContainerMotionLayout.getConstraintSet(stateId);
++                if (cs == null) continue;
++                applyPhysicalKeypadConstraints(cs, hiddenIds, delWidthPx, delHeightPx,
++                        delGapPx, ecaBottomPx, true);
++                mContainerMotionLayout.updateState(stateId, cs);
++            }
++        } else if (mContainerConstraintLayout != null) {
++            ConstraintSet cs = new ConstraintSet();
++            cs.clone(mContainerConstraintLayout);
++            applyPhysicalKeypadConstraints(cs, hiddenIds, delWidthPx, delHeightPx,
++                    delGapPx, ecaBottomPx, false);
++            cs.applyTo(mContainerConstraintLayout);
++        }
++    }
++
++    private void applyPhysicalKeypadConstraints(ConstraintSet cs, int[] hiddenIds,
++            int delWidthPx, int delHeightPx, int delGapPx, int ecaBottomPx,
++            boolean isMotionLayout) {
++        for (int id : hiddenIds) {
++            cs.setVisibility(id, View.GONE);
++            cs.setAlpha(id, 0f);
++        }
++
++        // Keep Emergency Call anchored cleanly in its original bottom position.
++        int bottomAnchor = ConstraintSet.PARENT_ID;
++        int bottomAnchorSide = ConstraintSet.BOTTOM;
++        if (isMotionLayout && findViewById(R.id.keyguard_selector_fade_container) != null) {
++            cs.clear(R.id.keyguard_selector_fade_container, ConstraintSet.TOP);
++            cs.connect(R.id.keyguard_selector_fade_container, ConstraintSet.BOTTOM,
++                    ConstraintSet.PARENT_ID, ConstraintSet.BOTTOM, ecaBottomPx);
++            cs.connect(R.id.keyguard_selector_fade_container, ConstraintSet.START,
++                    ConstraintSet.PARENT_ID, ConstraintSet.START);
++            cs.connect(R.id.keyguard_selector_fade_container, ConstraintSet.END,
++                    ConstraintSet.PARENT_ID, ConstraintSet.END);
++            bottomAnchor = R.id.keyguard_selector_fade_container;
++            bottomAnchorSide = ConstraintSet.TOP;
++        }
++
++        int topAnchor = ConstraintSet.PARENT_ID;
++        int topAnchorSide = ConstraintSet.TOP;
++        if (isMotionLayout && findViewById(R.id.keyguard_bouncer_message_container) != null) {
++            topAnchor = R.id.keyguard_bouncer_message_container;
++            topAnchorSide = ConstraintSet.BOTTOM;
++        }
++
++        // Center [row0 + delete_button] as a balanced packed vertical pair in the middle.
++        cs.clear(R.id.row0);
++        cs.constrainWidth(R.id.row0, ConstraintSet.MATCH_CONSTRAINT);
++        cs.constrainHeight(R.id.row0, ConstraintSet.WRAP_CONTENT);
++        cs.connect(R.id.row0, ConstraintSet.START, ConstraintSet.PARENT_ID, ConstraintSet.START);
++        cs.connect(R.id.row0, ConstraintSet.END, ConstraintSet.PARENT_ID, ConstraintSet.END);
++        cs.connect(R.id.row0, ConstraintSet.TOP, topAnchor, topAnchorSide);
++        cs.connect(R.id.row0, ConstraintSet.BOTTOM, R.id.delete_button, ConstraintSet.TOP);
++        cs.setVerticalChainStyle(R.id.row0, ConstraintSet.CHAIN_PACKED);
++        cs.setVerticalBias(R.id.row0, 0.52f);
++
++        cs.clear(R.id.delete_button);
++        cs.setVisibility(R.id.delete_button, View.VISIBLE);
++        cs.setAlpha(R.id.delete_button, 1f);
++        cs.constrainWidth(R.id.delete_button, delWidthPx);
++        cs.constrainHeight(R.id.delete_button, delHeightPx);
++        cs.connect(R.id.delete_button, ConstraintSet.START,
++                ConstraintSet.PARENT_ID, ConstraintSet.START);
++        cs.connect(R.id.delete_button, ConstraintSet.END,
++                ConstraintSet.PARENT_ID, ConstraintSet.END);
++        cs.connect(R.id.delete_button, ConstraintSet.TOP,
++                R.id.row0, ConstraintSet.BOTTOM, delGapPx);
++        cs.connect(R.id.delete_button, ConstraintSet.BOTTOM, bottomAnchor, bottomAnchorSide);
+     }
+ 
+     protected void updatePinScrambling(boolean scramblePin) {
+diff --git a/packages/SystemUI/src/com/android/keyguard/KeyguardPinViewController.java b/packages/SystemUI/src/com/android/keyguard/KeyguardPinViewController.java
+index 22d119a..802a76e 100644
+--- a/packages/SystemUI/src/com/android/keyguard/KeyguardPinViewController.java
++++ b/packages/SystemUI/src/com/android/keyguard/KeyguardPinViewController.java
+@@ -119,7 +119,7 @@ public class KeyguardPinViewController
+         if (isAutoPinConfirmEnabledInSettings()) {
+             updateAutoConfirmationState();
+             if (mPasswordEntry.getText().length() == mPinLength
+-                    && mOkButton.getVisibility() == View.INVISIBLE) {
++                    && !mDisabledAutoConfirmation) {
+                 mUiEventLogger.log(PinBouncerUiEvent.ATTEMPT_UNLOCK_WITH_AUTO_CONFIRM_FEATURE);
+                 verifyPasswordAndUnlock();
+             }
+@@ -165,11 +165,7 @@ public class KeyguardPinViewController
+      * Updates the visibility of the OK button for auto confirm feature
+      */
+     private void updateOKButtonVisibility() {
+-        if (isAutoPinConfirmEnabledInSettings() && !mDisabledAutoConfirmation) {
+-            mOkButton.setVisibility(View.INVISIBLE);
+-        } else {
+-            mOkButton.setVisibility(View.VISIBLE);
+-        }
++        mOkButton.setVisibility(View.GONE);
+     }
+ 
+     /**
+@@ -177,17 +173,8 @@ public class KeyguardPinViewController
+      * Visibility changes are only for auto confirmation configuration.
+      */
+     private void updateBackSpaceVisibility() {
+-        boolean isAutoConfirmation = isAutoPinConfirmEnabledInSettings();
+-        mBackspaceKey.setTransparentMode(/* isTransparentMode= */
+-                isAutoConfirmation && !mDisabledAutoConfirmation);
+-        if (isAutoConfirmation) {
+-            if (mPasswordEntry.getText().length() > 0
+-                    || mDisabledAutoConfirmation) {
+-                mBackspaceKey.setVisibility(View.VISIBLE);
+-            } else {
+-                mBackspaceKey.setVisibility(View.INVISIBLE);
+-            }
+-        }
++        mBackspaceKey.setTransparentMode(false);
++        mBackspaceKey.setVisibility(View.VISIBLE);
+     }
+     /** Updates whether to use pin hinting or not. */
+     void updatePinHinting() {
+diff --git a/packages/SystemUI/src/com/android/systemui/navigationbar/NavigationBarControllerImpl.java b/packages/SystemUI/src/com/android/systemui/navigationbar/NavigationBarControllerImpl.java
+index 3cb8771..5cb91ae 100644
+--- a/packages/SystemUI/src/com/android/systemui/navigationbar/NavigationBarControllerImpl.java
++++ b/packages/SystemUI/src/com/android/systemui/navigationbar/NavigationBarControllerImpl.java
+@@ -289,10 +289,8 @@ public class NavigationBarControllerImpl implements
+ 
+     @VisibleForTesting
+     boolean supportsTaskbar() {
+-        // Enable for tablets, unfolded state on a foldable device, (non handheld AND flag is set),
+-        // or handheld when enableTaskbarOnPhones() returns true.
+-        boolean foldedOrPhone = !mIsPhone || enableTaskbarOnPhones();
+-        return mIsLargeScreen || foldedOrPhone;
++        // Use SystemUI NavigationBarView on handheld phones (TCL T508N 320x480) instead of tablet Taskbar.
++        return mIsLargeScreen;
+     }
+ 
+     // TODO: b/408503553 - Remove system decor callbacks once the flag is cleaned up.
 diff --git a/packages/SystemUI/src/com/android/systemui/navigationbar/views/NavigationBar.java b/packages/SystemUI/src/com/android/systemui/navigationbar/views/NavigationBar.java
-index 75a441c..7d9c084 100644
+index 75a441c..aef7833 100644
 --- a/packages/SystemUI/src/com/android/systemui/navigationbar/views/NavigationBar.java
 +++ b/packages/SystemUI/src/com/android/systemui/navigationbar/views/NavigationBar.java
-@@ -1285,6 +1285,13 @@ public class NavigationBar extends ViewController<NavigationBarView> implements
+@@ -1285,6 +1285,18 @@ public class NavigationBar extends ViewController<NavigationBarView> implements
          return false;
      }
  
 +    @Override
 +    public void handleSystemKey(KeyEvent key) {
-+        if (mView != null && key != null) {
-+            mView.onDpadKeyEvent(key.getKeyCode(), key.getAction());
++        if (mView == null || key == null) {
++            return;
 +        }
++        if (key.getKeyCode() == KeyEvent.KEYCODE_UNKNOWN && key.getScanCode() == 0x5408) {
++            mView.setT508nEditorEditable(key.getAction() == KeyEvent.ACTION_DOWN);
++            return;
++        }
++        mView.onDpadKeyEvent(key.getKeyCode(), key.getAction());
 +    }
 +
      @Override
      public void disable(int displayId, int state1, int state2, boolean animate) {
          if (displayId != mDisplayId) {
+@@ -1496,6 +1508,9 @@ public class NavigationBar extends ViewController<NavigationBarView> implements
+     // additional optimization when we have software system buttons - start loading the recent
+     // tasks on touch down
+     private boolean onRecentsTouch(View v, MotionEvent event) {
++        if (mView != null && mView.isT508nDeleteMode()) {
++            return false;
++        }
+         int action = event.getAction() & MotionEvent.ACTION_MASK;
+         if (action == MotionEvent.ACTION_DOWN) {
+             mCommandQueue.preloadRecentApps();
+@@ -1510,6 +1525,22 @@ public class NavigationBar extends ViewController<NavigationBarView> implements
+     }
+ 
+     private void onRecentsClick(View v) {
++        if (mView != null && mView.isT508nDeleteMode()) {
++            final long now = android.os.SystemClock.uptimeMillis();
++            final android.hardware.input.InputManagerGlobal im =
++                    android.hardware.input.InputManagerGlobal.getInstance();
++            im.injectInputEvent(new KeyEvent(now, now, KeyEvent.ACTION_DOWN,
++                    KeyEvent.KEYCODE_DEL, 0, 0,
++                    android.view.KeyCharacterMap.VIRTUAL_KEYBOARD, 0,
++                    KeyEvent.FLAG_FROM_SYSTEM, android.view.InputDevice.SOURCE_KEYBOARD),
++                    android.hardware.input.InputManager.INJECT_INPUT_EVENT_MODE_ASYNC);
++            im.injectInputEvent(new KeyEvent(now, now, KeyEvent.ACTION_UP,
++                    KeyEvent.KEYCODE_DEL, 0, 0,
++                    android.view.KeyCharacterMap.VIRTUAL_KEYBOARD, 0,
++                    KeyEvent.FLAG_FROM_SYSTEM, android.view.InputDevice.SOURCE_KEYBOARD),
++                    android.hardware.input.InputManager.INJECT_INPUT_EVENT_MODE_ASYNC);
++            return;
++        }
+         mNavBarButtonClickLogger.logRecentsButtonClick();
+ 
+         mCentralSurfacesOptionalLazy.get().ifPresent(CentralSurfaces::awakenDreams);
 diff --git a/packages/SystemUI/src/com/android/systemui/navigationbar/views/NavigationBarView.java b/packages/SystemUI/src/com/android/systemui/navigationbar/views/NavigationBarView.java
-index 30927c3..1880855 100644
+index 30927c3..7ee922c 100644
 --- a/packages/SystemUI/src/com/android/systemui/navigationbar/views/NavigationBarView.java
 +++ b/packages/SystemUI/src/com/android/systemui/navigationbar/views/NavigationBarView.java
 @@ -40,7 +40,13 @@ import android.graphics.Canvas;
@@ -588,32 +672,39 @@ index 30927c3..1880855 100644
  import android.util.AttributeSet;
  import android.util.Log;
  import android.util.SparseArray;
-@@ -72,6 +78,7 @@ import com.android.systemui.navigationbar.views.buttons.ContextualButton;
+@@ -72,6 +78,8 @@ import com.android.systemui.navigationbar.views.buttons.ContextualButton;
  import com.android.systemui.navigationbar.views.buttons.ContextualButtonGroup;
  import com.android.systemui.navigationbar.views.buttons.DeadZone;
  import com.android.systemui.navigationbar.views.buttons.KeyButtonDrawable;
++import com.android.systemui.navigationbar.views.buttons.KeyButtonView;
 +import com.android.systemui.navigationbar.views.buttons.T508NNavDrawables;
  import com.android.systemui.navigationbar.views.buttons.NearestTouchFrame;
  import com.android.systemui.recents.Recents;
  import com.android.systemui.res.R;
-@@ -125,6 +132,16 @@ public class NavigationBarView extends FrameLayout {
+@@ -125,6 +133,22 @@ public class NavigationBarView extends FrameLayout {
      private KeyButtonDrawable mHomeDefaultIcon;
      private KeyButtonDrawable mRecentIcon;
      private KeyButtonDrawable mDockedIcon;
 +    private static final String KEY_T508N_NAVBAR_TEXT = "t508n_navbar_text_mode";
 +    private static final String KEY_T508N_NAVBAR_DPAD = "t508n_navbar_dpad_indicator";
 +    private T508NNavDrawables.DpadIndicatorDrawable mDpadIndicator;
++    private boolean mT508nEditorEditable = false;
++    private boolean mT508nDpadNavConfirm = false;
 +    private final Handler mT508nHandler = new Handler(Looper.getMainLooper());
 +    private final Runnable mDpadClearRunnable = () -> {
 +        if (mDpadIndicator != null) {
 +            mDpadIndicator.clearPressed();
 +        }
 +    };
++    private final Runnable mDpadConfirmExpireRunnable = () -> {
++        mT508nDpadNavConfirm = false;
++        updateT508nDynamicState();
++    };
 +    private ContentObserver mT508nNavObserver;
      private Context mLightContext;
      private int mLightIconColor;
      private int mDarkIconColor;
-@@ -471,7 +488,7 @@ public class NavigationBarView extends FrameLayout {
+@@ -471,7 +495,7 @@ public class NavigationBarView extends FrameLayout {
              mHomeDefaultIcon = getHomeDrawable();
          }
          if (densityChange || dirChange) {
@@ -622,7 +713,7 @@ index 30927c3..1880855 100644
              mContextualButtonGroup.updateIcons(mLightIconColor, mDarkIconColor);
          }
          if (orientationChange || densityChange || dirChange) {
-@@ -489,13 +506,54 @@ public class NavigationBarView extends FrameLayout {
+@@ -489,13 +513,104 @@ public class NavigationBarView extends FrameLayout {
          }
      }
  
@@ -638,10 +729,48 @@ index 30927c3..1880855 100644
 +                        KEY_T508N_NAVBAR_DPAD, 1, UserHandle.USER_CURRENT) != 0;
 +    }
 +
++    public boolean isT508nDeleteMode() {
++        return !isGesturalMode(mNavBarMode) && mT508nEditorEditable;
++    }
++
++    public void setT508nEditorEditable(boolean editable) {
++        if (mT508nEditorEditable == editable) {
++            return;
++        }
++        mT508nEditorEditable = editable;
++        if (!editable) {
++            mT508nDpadNavConfirm = false;
++            mT508nHandler.removeCallbacks(mDpadConfirmExpireRunnable);
++        }
++        updateT508nDynamicState();
++    }
++
++    private void updateT508nDynamicState() {
++        if (isGesturalMode(mNavBarMode)) {
++            return;
++        }
++        if (mRecentIcon instanceof T508NNavDrawables.SoftkeyLabelDrawable) {
++            ((T508NNavDrawables.SoftkeyLabelDrawable) mRecentIcon)
++                    .setDeleteMode(mT508nEditorEditable);
++        }
++        final boolean showConfirm = isT508nTextMode()
++                && (mT508nEditorEditable || mT508nDpadNavConfirm);
++        if (mDpadIndicator != null) {
++            mDpadIndicator.setConfirmMode(showConfirm);
++        }
++        View homeView = getHomeButton().getCurrentView();
++        if (homeView instanceof KeyButtonView) {
++            ((KeyButtonView) homeView).setCode(
++                    mT508nEditorEditable ? KeyEvent.KEYCODE_ENTER : KeyEvent.KEYCODE_HOME);
++        }
++    }
++
 +    private KeyButtonDrawable getRecentsDrawable() {
 +        if (isT508nTextMode()) {
-+            return new T508NNavDrawables.SoftkeyLabelDrawable(
++            T508NNavDrawables.SoftkeyLabelDrawable d = new T508NNavDrawables.SoftkeyLabelDrawable(
 +                    mContext, T508NNavDrawables.ROLE_MENU, mLightIconColor, mDarkIconColor);
++            d.setDeleteMode(mT508nEditorEditable);
++            return d;
 +        }
 +        return getDrawable(R.drawable.ic_sysbar_recent);
 +    }
@@ -649,6 +778,16 @@ index 30927c3..1880855 100644
 +    public void onDpadKeyEvent(int keyCode, int action) {
 +        if (mDpadIndicator == null || isGesturalMode(mNavBarMode)) {
 +            return;
++        }
++        if (action == KeyEvent.ACTION_DOWN
++                && (keyCode == KeyEvent.KEYCODE_DPAD_UP
++                        || keyCode == KeyEvent.KEYCODE_DPAD_DOWN
++                        || keyCode == KeyEvent.KEYCODE_DPAD_LEFT
++                        || keyCode == KeyEvent.KEYCODE_DPAD_RIGHT)) {
++            mT508nDpadNavConfirm = true;
++            mT508nHandler.removeCallbacks(mDpadConfirmExpireRunnable);
++            mT508nHandler.postDelayed(mDpadConfirmExpireRunnable, 4000L);
++            updateT508nDynamicState();
 +        }
 +        if (mDpadIndicator.onKeyEvent(keyCode, action)) {
 +            mT508nHandler.removeCallbacks(mDpadClearRunnable);
@@ -672,24 +811,25 @@ index 30927c3..1880855 100644
 +        if (isT508nDpadIndicatorEnabled()) {
 +            mDpadIndicator = new T508NNavDrawables.DpadIndicatorDrawable(
 +                    mContext, mLightIconColor, mDarkIconColor);
++            mDpadIndicator.setConfirmMode(isT508nTextMode()
++                    && (mT508nEditorEditable || mT508nDpadNavConfirm));
 +            return mDpadIndicator;
 +        }
 +        mDpadIndicator = null;
          KeyButtonDrawable drawable = mShowSwipeUpUi
                  ? getDrawable(R.drawable.ic_sysbar_home_quick_step)
                  : getDrawable(R.drawable.ic_sysbar_home);
-@@ -505,6 +563,10 @@ public class NavigationBarView extends FrameLayout {
+@@ -505,6 +620,9 @@ public class NavigationBarView extends FrameLayout {
  
      private void orientBackButton(KeyButtonDrawable drawable) {
          final boolean isBackDismissIme = (mNavbarFlags & NAVBAR_BACK_DISMISS_IME) != 0;
 +        if (drawable instanceof T508NNavDrawables.SoftkeyLabelDrawable) {
-+            ((T508NNavDrawables.SoftkeyLabelDrawable) drawable).setImeVisible(isBackDismissIme);
 +            return;
 +        }
          final boolean isRtl = mConfiguration.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
          float degrees = isBackDismissIme ? (isRtl ? 90 : -90) : 0;
          if (drawable.getRotation() == degrees) {
-@@ -841,6 +903,8 @@ public class NavigationBarView extends FrameLayout {
+@@ -841,6 +959,8 @@ public class NavigationBarView extends FrameLayout {
              mRotationButtonController.onNavigationModeChanged(mNavBarMode);
          }
          updateRotationButton();
@@ -698,7 +838,7 @@ index 30927c3..1880855 100644
      }
  
      public void setAccessibilityButtonState(final boolean visible, final boolean longClickable) {
-@@ -1097,12 +1161,36 @@ public class NavigationBarView extends FrameLayout {
+@@ -1097,12 +1217,38 @@ public class NavigationBarView extends FrameLayout {
              mRotationButtonController.registerListeners(false /* registerRotationWatcher */);
          }
  
@@ -719,12 +859,14 @@ index 30927c3..1880855 100644
 +        }
 +        reloadNavIcons();
          updateNavButtonIcons();
++        updateT508nDynamicState();
      }
  
      @Override
      protected void onDetachedFromWindow() {
          super.onDetachedFromWindow();
 +        mT508nHandler.removeCallbacks(mDpadClearRunnable);
++        mT508nHandler.removeCallbacks(mDpadConfirmExpireRunnable);
 +        if (mDpadIndicator != null) {
 +            mDpadIndicator.clearPressed();
 +        }
@@ -737,10 +879,10 @@ index 30927c3..1880855 100644
          }
 diff --git a/packages/SystemUI/src/com/android/systemui/navigationbar/views/buttons/T508NNavDrawables.java b/packages/SystemUI/src/com/android/systemui/navigationbar/views/buttons/T508NNavDrawables.java
 new file mode 100644
-index 0000000..87b670c
+index 0000000..d997674
 --- /dev/null
 +++ b/packages/SystemUI/src/com/android/systemui/navigationbar/views/buttons/T508NNavDrawables.java
-@@ -0,0 +1,269 @@
+@@ -0,0 +1,307 @@
 +// SPDX-License-Identifier: Apache-2.0
 +package com.android.systemui.navigationbar.views.buttons;
 +
@@ -759,11 +901,13 @@ index 0000000..87b670c
 +import java.util.Locale;
 +
 +/**
-+ * Custom KeyButtonDrawable implementations for physical-keypad devices (TCL T508N):
-+ *  - SoftkeyLabelDrawable: renders crisp centered text ("Menu"/"Back" or localized equivalents)
-+ *    aligned above the physical left/right softkeys with adaptive light/dark tinting.
-+ *  - DpadIndicatorDrawable: renders a 4-triangle D-pad + center OK dot in the center nav slot
-+ *    that highlights the currently pressed physical direction or OK key in real time.
++ * Dynamic context-aware KeyButtonDrawable implementations for physical-keypad phones (TCL T508N):
++ *  - SoftkeyLabelDrawable: renders crisp centered softkey text aligned above physical LSK/RSK:
++ *      * Left (ROLE_BACK): Back / localized equivalent
++ *      * Right (ROLE_MENU): Menu, dynamically switching to Del while editing text
++ *  - DpadIndicatorDrawable: renders the center 4-triangle D-pad + OK dot, dynamically showing
++ *    OK / Confirm while editing text or navigating with physical D-pad keys while still
++ *    highlighting pressed Up/Down/Left/Right triangles in real time.
 + */
 +public final class T508NNavDrawables {
 +
@@ -780,7 +924,7 @@ index 0000000..87b670c
 +        private final Paint mPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 +        private float mDarkIntensity = 0f;
 +        private int mAlpha = 255;
-+        private boolean mImeVisible = false;
++        private boolean mDeleteMode = false;
 +
 +        public SoftkeyLabelDrawable(Context context, int role,
 +                @ColorInt int lightColor, @ColorInt int darkColor) {
@@ -794,16 +938,16 @@ index 0000000..87b670c
 +            updatePaint();
 +        }
 +
-+        public void setImeVisible(boolean imeVisible) {
-+            if (mImeVisible != imeVisible) {
-+                mImeVisible = imeVisible;
++        public void setDeleteMode(boolean deleteMode) {
++            if (mDeleteMode != deleteMode) {
++                mDeleteMode = deleteMode;
 +                invalidateSelf();
 +            }
 +        }
 +
 +        @Override
 +        public void setRotation(float degrees) {
-+            // Text labels stay horizontal even when the IME dismiss state normally rotates Back.
++            // Keep text labels horizontal even when IME visibility rotates the stock Back arrow.
 +        }
 +
 +        @Override
@@ -827,7 +971,7 @@ index 0000000..87b670c
 +
 +        @Override
 +        public int getIntrinsicWidth() {
-+            return Math.round(72f * mContext.getResources().getDisplayMetrics().density);
++            return Math.round(70f * mContext.getResources().getDisplayMetrics().density);
 +        }
 +
 +        @Override
@@ -846,10 +990,10 @@ index 0000000..87b670c
 +        private String resolveLabel() {
 +            final boolean isZh = Locale.getDefault().getLanguage().startsWith("zh");
 +            if (mRole == ROLE_MENU) {
++                if (mDeleteMode) {
++                    return isZh ? "\u5220\u9664" : "Del";
++                }
 +                return isZh ? "\u83dc\u5355" : "Menu";
-+            }
-+            if (mImeVisible) {
-+                return isZh ? "\u6536\u8d77" : "Hide";
 +            }
 +            return isZh ? "\u8fd4\u56de" : "Back";
 +        }
@@ -878,10 +1022,12 @@ index 0000000..87b670c
 +        private final int mLightColor;
 +        private final int mDarkColor;
 +        private final Paint mPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
++        private final Paint mTextPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 +        private final Path mTriPath = new Path();
 +        private float mDarkIntensity = 0f;
 +        private int mAlpha = 255;
 +        private int mActiveMask = 0;
++        private boolean mConfirmMode = false;
 +
 +        public DpadIndicatorDrawable(Context context,
 +                @ColorInt int lightColor, @ColorInt int darkColor) {
@@ -890,6 +1036,15 @@ index 0000000..87b670c
 +            mLightColor = lightColor;
 +            mDarkColor = darkColor;
 +            mPaint.setStyle(Paint.Style.FILL);
++            mTextPaint.setTextAlign(Paint.Align.CENTER);
++            mTextPaint.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
++        }
++
++        public void setConfirmMode(boolean confirmMode) {
++            if (mConfirmMode != confirmMode) {
++                mConfirmMode = confirmMode;
++                invalidateSelf();
++            }
 +        }
 +
 +        public boolean onKeyEvent(int keyCode, int action) {
@@ -955,7 +1110,7 @@ index 0000000..87b670c
 +
 +        @Override
 +        public int getIntrinsicWidth() {
-+            return Math.round(44f * mContext.getResources().getDisplayMetrics().density);
++            return Math.round(72f * mContext.getResources().getDisplayMetrics().density);
 +        }
 +
 +        @Override
@@ -963,18 +1118,18 @@ index 0000000..87b670c
 +            return Math.round(32f * mContext.getResources().getDisplayMetrics().density);
 +        }
 +
-+        private void applyColor(float relAlpha) {
++        private int computeColor(float relAlpha) {
 +            final int tint = (int) ArgbEvaluator.getInstance()
 +                    .evaluate(mDarkIntensity, mLightColor, mDarkColor);
 +            final int baseAlpha = (tint >>> 24) & 0xff;
 +            final int eff = Math.min(255, Math.max(0, Math.round(baseAlpha * (mAlpha / 255f) * relAlpha)));
-+            mPaint.setColor((tint & 0x00ffffff) | (eff << 24));
++            return (tint & 0x00ffffff) | (eff << 24);
 +        }
 +
 +        private void drawTriangle(Canvas canvas, float cx, float cy,
 +                float tipDx, float tipDy, float baseHalfX, float baseHalfY, boolean active) {
 +            final float scale = active ? 1.25f : 1.0f;
-+            applyColor(active ? 1.0f : 0.36f);
++            mPaint.setColor(computeColor(active ? 1.0f : 0.36f));
 +            mTriPath.reset();
 +            mTriPath.moveTo(cx + tipDx * scale, cy + tipDy * scale);
 +            mTriPath.lineTo(cx - tipDx * 0.55f * scale + baseHalfX * scale,
@@ -992,24 +1147,109 @@ index 0000000..87b670c
 +            final float d = mContext.getResources().getDisplayMetrics().density;
 +            final float cx = b.exactCenterX();
 +            final float cy = b.exactCenterY();
++            final boolean okActive = (mActiveMask & BIT_OK) != 0;
++
++            if (mConfirmMode) {
++                final float sd = mContext.getResources().getDisplayMetrics().scaledDensity;
++                mTextPaint.setTextSize(13.5f * sd);
++                mTextPaint.setColor(computeColor(okActive ? 1.0f : 0.92f));
++                final Paint.FontMetrics fm = mTextPaint.getFontMetrics();
++                final boolean isZh = Locale.getDefault().getLanguage().startsWith("zh");
++                final String okLabel = isZh ? "\u786e\u8ba4" : "OK";
++                canvas.drawText(okLabel, cx, cy - (fm.ascent + fm.descent) * 0.5f, mTextPaint);
++
++                final float tip = 2.6f * d;
++                final float halfBase = 3.1f * d;
++                if ((mActiveMask & BIT_UP) != 0) {
++                    drawTriangle(canvas, cx, cy - 12.5f * d, 0f, -tip, halfBase, 0f, true);
++                }
++                if ((mActiveMask & BIT_DOWN) != 0) {
++                    drawTriangle(canvas, cx, cy + 12.5f * d, 0f, tip, halfBase, 0f, true);
++                }
++                if ((mActiveMask & BIT_LEFT) != 0) {
++                    drawTriangle(canvas, cx - 23f * d, cy, -tip, 0f, 0f, halfBase, true);
++                }
++                if ((mActiveMask & BIT_RIGHT) != 0) {
++                    drawTriangle(canvas, cx + 23f * d, cy, tip, 0f, 0f, halfBase, true);
++                }
++                return;
++            }
++
 +            final float vOff = 9.5f * d;
 +            final float hOff = 11.5f * d;
 +            final float tip = 3.0f * d;
 +            final float halfBase = 3.6f * d;
 +
-+            // Up, Down, Left, Right directional triangles
 +            drawTriangle(canvas, cx, cy - vOff, 0f, -tip, halfBase, 0f, (mActiveMask & BIT_UP) != 0);
 +            drawTriangle(canvas, cx, cy + vOff, 0f, tip, halfBase, 0f, (mActiveMask & BIT_DOWN) != 0);
 +            drawTriangle(canvas, cx - hOff, cy, -tip, 0f, 0f, halfBase, (mActiveMask & BIT_LEFT) != 0);
 +            drawTriangle(canvas, cx + hOff, cy, tip, 0f, 0f, halfBase, (mActiveMask & BIT_RIGHT) != 0);
 +
-+            // Center OK dot
-+            final boolean okActive = (mActiveMask & BIT_OK) != 0;
-+            applyColor(okActive ? 1.0f : 0.62f);
++            mPaint.setColor(computeColor(okActive ? 1.0f : 0.62f));
 +            canvas.drawCircle(cx, cy, (okActive ? 4.2f : 2.9f) * d, mPaint);
 +        }
 +    }
 +}
+diff --git a/services/core/java/com/android/server/inputmethod/InputMethodManagerService.java b/services/core/java/com/android/server/inputmethod/InputMethodManagerService.java
+index c7ba665..c6a74d6 100644
+--- a/services/core/java/com/android/server/inputmethod/InputMethodManagerService.java
++++ b/services/core/java/com/android/server/inputmethod/InputMethodManagerService.java
+@@ -4223,6 +4223,12 @@ public final class InputMethodManagerService implements IInputMethodManagerImpl.
+ 
+         final boolean sameWindowFocused = userData.mImeBindingState.mFocusedWindow == windowToken;
+         final boolean isTextEditor = (startInputFlags & StartInputFlags.IS_TEXT_EDITOR) != 0;
++        final boolean prevEditable = mCurFocusedEditorEditable;
++        mCurFocusedEditorEditable = isTextEditor && editorInfo != null
++                && editorInfo.inputType != android.text.InputType.TYPE_NULL;
++        if (mCurFocusedEditorEditable != prevEditable) {
++            notifyT508nEditorEditableAsync(mCurFocusedEditorEditable);
++        }
+         final boolean isStartInputByWindowGainFocus =
+                 (startInputFlags & StartInputFlags.WINDOW_GAINED_FOCUS) != 0;
+         final int toolType = editorInfo != null
+@@ -6174,6 +6180,29 @@ public final class InputMethodManagerService implements IInputMethodManagerImpl.
+         LocalServices.addService(InputMethodManagerInternal.class, mInputMethodManagerInternal);
+     }
+ 
++    private volatile boolean mCurFocusedEditorEditable;
++
++    private void notifyT508nEditorEditableAsync(final boolean editable) {
++        mHandler.post(() -> {
++            final long token = Binder.clearCallingIdentity();
++            try {
++                final com.android.internal.statusbar.IStatusBarService sb =
++                        com.android.internal.statusbar.IStatusBarService.Stub.asInterface(
++                                android.os.ServiceManager.getService(Context.STATUS_BAR_SERVICE));
++                if (sb != null) {
++                    sb.handleSystemKey(new android.view.KeyEvent(0, 0,
++                            editable ? android.view.KeyEvent.ACTION_DOWN
++                                    : android.view.KeyEvent.ACTION_UP,
++                            android.view.KeyEvent.KEYCODE_UNKNOWN, 0, 0,
++                            android.view.KeyCharacterMap.VIRTUAL_KEYBOARD, 0x5408));
++                }
++            } catch (Exception ignored) {
++            } finally {
++                Binder.restoreCallingIdentity(token);
++            }
++        });
++    }
++
+     private final class LocalServiceImpl extends InputMethodManagerInternal {
+ 
+         @ImfLockFree
+@@ -6466,6 +6495,12 @@ public final class InputMethodManagerService implements IInputMethodManagerImpl.
+                 return userData.mComputerControlInputConnectionMap.get(displayId);
+             }
+         }
++
++        @ImfLockFree
++        @Override
++        public boolean isFocusedEditorEditable() {
++            return mCurFocusedEditorEditable;
++        }
+     }
+ 
+     @BinderThread
 diff --git a/services/core/java/com/android/server/policy/PhoneWindowManager.java b/services/core/java/com/android/server/policy/PhoneWindowManager.java
 index e17c6ae..da9267b 100644
 --- a/services/core/java/com/android/server/policy/PhoneWindowManager.java
@@ -1035,20 +1275,3 @@ index e17c6ae..da9267b 100644
          for (DeviceKeyHandler handler : mDeviceKeyHandlers) {
              try {
                  if (DEBUG_INPUT) {
-diff --git a/packages/SystemUI/src/com/android/systemui/navigationbar/NavigationBarControllerImpl.java b/packages/SystemUI/src/com/android/systemui/navigationbar/NavigationBarControllerImpl.java
-index 3cb8771..5cb91ae 100644
---- a/packages/SystemUI/src/com/android/systemui/navigationbar/NavigationBarControllerImpl.java
-+++ b/packages/SystemUI/src/com/android/systemui/navigationbar/NavigationBarControllerImpl.java
-@@ -289,10 +289,8 @@ public class NavigationBarControllerImpl implements
- 
-     @VisibleForTesting
-     boolean supportsTaskbar() {
--        // Enable for tablets, unfolded state on a foldable device, (non handheld AND flag is set),
--        // or handheld when enableTaskbarOnPhones() returns true.
--        boolean foldedOrPhone = !mIsPhone || enableTaskbarOnPhones();
--        return mIsLargeScreen || foldedOrPhone;
-+        // Use SystemUI NavigationBarView on handheld phones (TCL T508N 320x480) instead of tablet Taskbar.
-+        return mIsLargeScreen;
-     }
- 
-     // TODO: b/408503553 - Remove system decor callbacks once the flag is cleaned up.
