@@ -4,13 +4,9 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
-    <!-- Compact 320x480 dialpad so T9 search results remain visible above the keypad -->
-    <dimen name="dialpad_key_height">40dp</dimen>
-    <dimen name="dialpad_key_pound_size">19sp</dimen>
-    <dimen name="dialpad_key_star_size">28sp</dimen>
-    <dimen name="dialpad_digits_text_min_size">20sp</dimen>
-    <dimen name="dialpad_digits_padding">8dp</dimen>
+    <!-- Clean spacing around the digits bar when the virtual 12-key dialpad is hidden -->
+    <dimen name="dialpad_digits_text_min_size">22sp</dimen>
+    <dimen name="dialpad_digits_padding">10dp</dimen>
     <dimen name="dialpad_space_above_keys">4dp</dimen>
     <dimen name="dialpad_space_below_keys">4dp</dimen>
-    <dimen name="dialpad_symbol_margin_bottom">6dp</dimen>
 </resources>

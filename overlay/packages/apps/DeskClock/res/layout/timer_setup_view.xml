@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2016 The Android Open Source Project
+     SPDX-FileCopyrightText: 2026 The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:paddingBottom="@dimen/fab_container_height">
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/fold_vertical_start_edge"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        app:layout_constraintGuide_percent="0.5" />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/fold_vertical_end_edge"
+        android:layout_width="0.0dip"
+        android:layout_height="0.0dip"
+        android:orientation="vertical"
+        app:layout_constraintGuide_percent="0.5" />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/timer_setup_time_top"
+        android:layout_width="0.0dip"
+        android:layout_height="0.0dip"
+        android:orientation="horizontal"
+        app:layout_constraintGuide_percent="@fraction/timer_setup_time_top_percent" />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/timer_setup_time_bottom"
+        android:layout_width="0.0dip"
+        android:layout_height="0.0dip"
+        android:orientation="horizontal"
+        app:layout_constraintGuide_percent="@fraction/timer_setup_time_bottom_percent" />
+
+    <!-- Centered timer display for physical-keypad input (0-9, DEL, OK to start) -->
+    <com.android.deskclock.widget.AutoSizingTextView
+        android:id="@+id/timer_setup_time"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:ellipsize="none"
+        android:gravity="center"
+        android:fontFamily="sans-serif"
+        android:textColor="?android:attr/textColorPrimary"
+        android:textSize="48sp"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintVertical_bias="0.48"
+        tools:text="00h 00m 00s" />
+
+    <!-- Virtual 12-key numpad hidden on physical-keypad T508N; IDs preserved for TimerSetupView -->
+    <include
+        android:id="@+id/timer_setup_digits"
+        style="@style/TimerSetupDigits"
+        layout="@layout/timer_setup_digits"
+        android:layout_width="0.0dip"
+        android:layout_height="0.0dip"
+        android:visibility="gone" />
+</androidx.constraintlayout.widget.ConstraintLayout>
