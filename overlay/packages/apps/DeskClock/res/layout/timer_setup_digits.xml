@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2016 The Android Open Source Project
+     SPDX-FileCopyrightText: 2026 The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<!-- Physical-keypad Timer controls for TCL T508N:
+     virtual 0-9 digits are hidden (IDs kept for TimerSetupView.onKeyDown physical key routing),
+     while the two action buttons (00 & Backspace/Delete) remain centered below the time readout. -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layoutDirection="ltr"
+    android:gravity="center"
+    android:orientation="horizontal">
+
+    <!-- Hidden 0-9 buttons preserving all view IDs expected by TimerSetupView -->
+    <com.google.android.material.button.MaterialButton android:id="@+id/timer_setup_digit_1" style="@style/Widget.Button.TimerSetupDigit" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+    <com.google.android.material.button.MaterialButton android:id="@+id/timer_setup_digit_2" style="@style/Widget.Button.TimerSetupDigit" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+    <com.google.android.material.button.MaterialButton android:id="@+id/timer_setup_digit_3" style="@style/Widget.Button.TimerSetupDigit" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+    <com.google.android.material.button.MaterialButton android:id="@+id/timer_setup_digit_4" style="@style/Widget.Button.TimerSetupDigit" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+    <com.google.android.material.button.MaterialButton android:id="@+id/timer_setup_digit_5" style="@style/Widget.Button.TimerSetupDigit" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+    <com.google.android.material.button.MaterialButton android:id="@+id/timer_setup_digit_6" style="@style/Widget.Button.TimerSetupDigit" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+    <com.google.android.material.button.MaterialButton android:id="@+id/timer_setup_digit_7" style="@style/Widget.Button.TimerSetupDigit" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+    <com.google.android.material.button.MaterialButton android:id="@+id/timer_setup_digit_8" style="@style/Widget.Button.TimerSetupDigit" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+    <com.google.android.material.button.MaterialButton android:id="@+id/timer_setup_digit_9" style="@style/Widget.Button.TimerSetupDigit" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+    <com.google.android.material.button.MaterialButton android:id="@+id/timer_setup_digit_0" style="@style/Widget.Button.TimerSetupDigit" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" />
+
+    <!-- Visible 2-button action row: 00 + Delete -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/timer_setup_digit_00"
+        style="@style/Widget.Button.TimerSetupDigit"
+        android:layout_width="84dp"
+        android:layout_height="48dp"
+        android:layout_marginEnd="14dp"
+        android:textSize="20sp"
+        tools:text="00" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/timer_setup_delete"
+        style="@style/Widget.Button.TimerSetupDigit"
+        android:layout_width="84dp"
+        android:layout_height="48dp"
+        android:contentDescription="@string/delete"
+        app:backgroundTint="?attr/colorTertiaryContainer"
+        app:icon="@drawable/ic_backspace"
+        app:iconTint="?attr/colorOnTertiaryContainer"
+        app:iconSize="26dp"
+        app:iconGravity="textStart" />
+</LinearLayout>

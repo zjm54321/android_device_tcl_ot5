@@ -43,8 +43,9 @@ then writes 1 or 0, so it respects changes made by SystemUI.
 * Both built-in shortcuts apply when the respective long action is `default`;
   choosing an explicit custom action overrides the built-in shortcut.
 * SOS key (scan 148): short `none`, long `torch` (800 ms); both are customizable.
-* Left/Menu: short `default`, long `recents`; Right/Back: short `default`, long
-  `home`; Call: short `default`, long `none`.
+* Left/Back: short `default`, long `recents`; Right/Menu: short `default`, long
+  `home`; Call: short `default`, long `none`. Right acts as Delete while typing
+  when smart Delete is enabled and its short action is `default`.
 * D-pad/OK and numbers 0–9: both actions `default`,
   preserving normal navigation and repeats until explicitly remapped.
 * The 20 front keypad keys and dedicated SOS key have their own short/long

@@ -9,11 +9,11 @@
     <string name="hash_ringer_title">长按 # 键切换响铃模式</string>
     <string name="hash_ringer_summary">在响铃、振动和静音间循环切换</string>
     <string name="right_softkey_smart_del_title">右键输入时删除字符</string>
-    <string name="right_softkey_smart_del_summary">编辑文字时按右键删除，其余界面返回</string>
+    <string name="right_softkey_smart_del_summary">编辑文字时按右键删除字符，其余界面作为菜单键</string>
 
     <string name="category_navbar">三键导航栏</string>
     <string name="navbar_text_mode_title">显示文字按键</string>
-    <string name="navbar_text_mode_summary">三键导航栏左右显示「菜单 / 返回」文字，关闭则显示图标</string>
+    <string name="navbar_text_mode_summary">三键导航栏左右显示「返回 / 菜单」文字，关闭则显示图标</string>
     <string name="navbar_dpad_indicator_title">中间显示方向键状态</string>
     <string name="navbar_dpad_indicator_summary">按实体上下左右与确认键时在三键导航栏中间实时高亮指示</string>
 
@@ -56,8 +56,8 @@
     <string name="action_dialer">拨号</string>
 
     <string name="key_rear">SOS 键</string>
-    <string name="key_menu">左键（菜单）</string>
-    <string name="key_back">右键（返回）</string>
+    <string name="key_menu">左键（返回）</string>
+    <string name="key_back">右键（菜单）</string>
     <string name="key_call">拨号键</string>
     <string name="key_up">上</string>
     <string name="key_down">下</string>

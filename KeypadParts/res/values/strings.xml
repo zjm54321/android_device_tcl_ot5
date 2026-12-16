@@ -9,11 +9,11 @@
     <string name="hash_ringer_title">Long-press # to switch ringer mode</string>
     <string name="hash_ringer_summary">Cycle between ring, vibrate, and silent</string>
     <string name="right_softkey_smart_del_title">Right key deletes text while typing</string>
-    <string name="right_softkey_smart_del_summary">Acts as Backspace in text fields, Back elsewhere</string>
+    <string name="right_softkey_smart_del_summary">Acts as Backspace in text fields, Menu elsewhere</string>
 
     <string name="category_navbar">3-button navigation bar</string>
     <string name="navbar_text_mode_title">Text softkey labels</string>
-    <string name="navbar_text_mode_summary">Show Menu and Back labels on the 3-button bar instead of icons</string>
+    <string name="navbar_text_mode_summary">Show Back and Menu labels on the 3-button bar instead of icons</string>
     <string name="navbar_dpad_indicator_title">Center D-pad indicator</string>
     <string name="navbar_dpad_indicator_summary">Highlight pressed direction and OK key in the center of the 3-button bar</string>
 
@@ -56,8 +56,8 @@
     <string name="action_dialer">Phone</string>
 
     <string name="key_rear">SOS key</string>
-    <string name="key_menu">Left key (Menu)</string>
-    <string name="key_back">Right key (Back)</string>
+    <string name="key_menu">Left key (Back)</string>
+    <string name="key_back">Right key (Menu)</string>
     <string name="key_call">Call key</string>
     <string name="key_up">Up</string>
     <string name="key_down">Down</string>

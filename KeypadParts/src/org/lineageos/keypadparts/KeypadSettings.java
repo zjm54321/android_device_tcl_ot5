@@ -28,8 +28,8 @@ public final class KeypadSettings {
     /** The 20 front keypad keys and dedicated SOS key; Hangup/Power is not remapped. */
     public static final KeySpec[] PHYSICAL_KEYS = {
         new KeySpec("rear", 148, KeyEvent.KEYCODE_ASSIST, R.string.key_rear, "none", "torch"),
-        new KeySpec("menu", 139, KeyEvent.KEYCODE_MENU, R.string.key_menu, "default", "recents"),
-        new KeySpec("back", 158, KeyEvent.KEYCODE_BACK, R.string.key_back, "default", "home"),
+        new KeySpec("menu", 139, KeyEvent.KEYCODE_BACK, R.string.key_menu, "default", "recents"),
+        new KeySpec("back", 158, KeyEvent.KEYCODE_MENU, R.string.key_back, "default", "home"),
         new KeySpec("call", 169, KeyEvent.KEYCODE_CALL, R.string.key_call, "default", "none"),
         new KeySpec("up", 103, KeyEvent.KEYCODE_DPAD_UP, R.string.key_up),
         new KeySpec("down", 108, KeyEvent.KEYCODE_DPAD_DOWN, R.string.key_down),

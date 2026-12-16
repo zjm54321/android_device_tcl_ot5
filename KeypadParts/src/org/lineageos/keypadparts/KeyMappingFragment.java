@@ -72,9 +72,9 @@ public final class KeyMappingFragment extends SettingsBasePreferenceFragment {
             case "rear":
                 return "SOS";
             case "menu":
-                return context.getString(R.string.action_menu);
-            case "back":
                 return context.getString(R.string.action_back);
+            case "back":
+                return context.getString(R.string.action_menu);
             case "call":
                 return context.getString(R.string.key_name_call);
             case "star":

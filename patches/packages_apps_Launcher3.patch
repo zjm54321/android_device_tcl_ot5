@@ -1,0 +1,13 @@
+diff --git a/quickstep/src/com/android/launcher3/taskbar/TaskbarManagerImpl.java b/quickstep/src/com/android/launcher3/taskbar/TaskbarManagerImpl.java
+index d407b0b..aa2f308 100644
+--- a/quickstep/src/com/android/launcher3/taskbar/TaskbarManagerImpl.java
++++ b/quickstep/src/com/android/launcher3/taskbar/TaskbarManagerImpl.java
+@@ -785,7 +785,7 @@ public class TaskbarManagerImpl {
+             resource.destroyTaskbarForDisplay();
+ 
+             boolean displayExists = getDisplay(displayId) != null;
+-            boolean isTaskbarEnabled = dp != null && resource.isTaskbarEnabled();
++            boolean isTaskbarEnabled = dp != null && isLargeScreenTaskbar && resource.isTaskbarEnabled();
+             resource.debugMsg("recreateTaskbarForDisplay: isTaskbarEnabled=" + isTaskbarEnabled
+                     + " [dp != null]=" + (dp != null)
+                     + " mUserUnlocked=" + mUserUnlocked

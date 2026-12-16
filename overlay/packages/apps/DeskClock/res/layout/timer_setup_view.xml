@@ -42,7 +42,7 @@
         android:orientation="horizontal"
         app:layout_constraintGuide_percent="@fraction/timer_setup_time_bottom_percent" />
 
-    <!-- Centered timer display for physical-keypad input (0-9, DEL, OK to start) -->
+    <!-- Centered timer display + compact 00 / Delete action row for physical-keypad T508N -->
     <com.android.deskclock.widget.AutoSizingTextView
         android:id="@+id/timer_setup_time"
         android:layout_width="0dp"
@@ -53,20 +53,24 @@
         android:gravity="center"
         android:fontFamily="sans-serif"
         android:textColor="?android:attr/textColorPrimary"
-        android:textSize="48sp"
+        android:textSize="44sp"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintBottom_toTopOf="@id/timer_setup_digits"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintVertical_bias="0.48"
+        app:layout_constraintVertical_chainStyle="packed"
+        app:layout_constraintVertical_bias="0.52"
         tools:text="00h 00m 00s" />
 
-    <!-- Virtual 12-key numpad hidden on physical-keypad T508N; IDs preserved for TimerSetupView -->
+    <!-- Virtual 0-9 hidden inside timer_setup_digits.xml; only 00 & Delete buttons remain visible -->
     <include
         android:id="@+id/timer_setup_digits"
-        style="@style/TimerSetupDigits"
         layout="@layout/timer_setup_digits"
-        android:layout_width="0.0dip"
-        android:layout_height="0.0dip"
-        android:visibility="gone" />
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        app:layout_constraintTop_toBottomOf="@id/timer_setup_time"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
 </androidx.constraintlayout.widget.ConstraintLayout>

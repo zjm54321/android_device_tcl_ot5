@@ -149,7 +149,7 @@ public final class T508NKeyHandler implements DeviceKeyHandler {
         }
         // Only the rear key can execute a shortcut while the display is off.
         if (!mInteractive && !"rear".equals(key.id) && !mPresses.containsKey(key.id)) {
-            return event;
+            return defaultSoftkeyEvent(event, mConfig.action(key, false));
         }
         if (key.keyCode == KeyEvent.KEYCODE_POUND && isFocusedEditorEditable()) {
             Press pending = mPresses.remove(key.id);
@@ -175,9 +175,10 @@ public final class T508NKeyHandler implements DeviceKeyHandler {
             }
             KeypadSettings.Config config = mConfig;
             String shortAction = config.action(key, false);
-            if (config.rightSoftkeySmartDel && event.getKeyCode() == KeyEvent.KEYCODE_BACK
-                    && event.getScanCode() == 158 && "default".equals(shortAction)
-                    && isFocusedEditorEditable() && injectDeleteKey(event)) {
+            if (config.rightSoftkeySmartDel && event.getScanCode() == 158
+                    && "default".equals(shortAction)
+                    && (isFocusedEditorEditable() || isKeyguardLocked())
+                    && injectDeleteKey(event)) {
                 press = new Press(key, event, shortAction, "none", "", 0);
                 press.smartDelete = true;
                 mPresses.put(key.id, press);
@@ -192,7 +193,7 @@ public final class T508NKeyHandler implements DeviceKeyHandler {
             String number = key.digit() > 0 ? config.number(key.digit()) : "";
             if (!hasLong) {
                 if ("default".equals(shortAction)) {
-                    return event;
+                    return defaultSoftkeyEvent(event, shortAction);
                 }
                 // Defer custom short actions until release, without installing a hold timer.
                 press = new Press(key, event, shortAction, longAction, number, 0);
@@ -215,7 +216,7 @@ public final class T508NKeyHandler implements DeviceKeyHandler {
             mPresses.put(key.id, press);
         }
         if (press == null || !press.matches(event)) {
-            return event;
+            return defaultSoftkeyEvent(event, mConfig.action(key, false));
         }
         if (up) {
             cancelTimer(press);
@@ -228,7 +229,32 @@ public final class T508NKeyHandler implements DeviceKeyHandler {
                 }
             }
         }
-        return !"default".equals(press.shortAction) || press.longFired ? null : event;
+        return !"default".equals(press.shortAction) || press.longFired
+                ? null : defaultSoftkeyEvent(event, press.shortAction);
+    }
+
+    private static KeyEvent defaultSoftkeyEvent(KeyEvent event, String shortAction) {
+        if (!"default".equals(shortAction)) {
+            return event;
+        }
+        int keyCode;
+        switch (event.getScanCode()) {
+            case 139:
+                keyCode = KeyEvent.KEYCODE_BACK;
+                break;
+            case 158:
+                keyCode = KeyEvent.KEYCODE_MENU;
+                break;
+            default:
+                return event;
+        }
+        if (event.getKeyCode() == keyCode) {
+            return event;
+        }
+        // Normalize only outgoing events; press matching keeps the vendor keycode.
+        return new KeyEvent(event.getDownTime(), event.getEventTime(), event.getAction(), keyCode,
+                event.getRepeatCount(), event.getMetaState(), event.getDeviceId(),
+                event.getScanCode(), event.getFlags(), event.getSource());
     }
 
     private String longAction(KeypadSettings.KeySpec key, KeypadSettings.Config config,
