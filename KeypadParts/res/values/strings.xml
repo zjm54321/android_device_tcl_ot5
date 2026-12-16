@@ -11,6 +11,12 @@
     <string name="right_softkey_smart_del_title">Right key deletes text while typing</string>
     <string name="right_softkey_smart_del_summary">Acts as Backspace in text fields, Back elsewhere</string>
 
+    <string name="category_navbar">3-button navigation bar</string>
+    <string name="navbar_text_mode_title">Text softkey labels</string>
+    <string name="navbar_text_mode_summary">Show Menu and Back labels on the 3-button bar instead of icons</string>
+    <string name="navbar_dpad_indicator_title">Center D-pad indicator</string>
+    <string name="navbar_dpad_indicator_summary">Highlight pressed direction and OK key in the center of the 3-button bar</string>
+
     <string name="backlight_title">Keypad backlight</string>
     <string name="backlight_brightness">Brightness</string>
     <string name="backlight_off">Off</string>

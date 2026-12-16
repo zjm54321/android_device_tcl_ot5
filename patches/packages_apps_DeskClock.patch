@@ -1,0 +1,95 @@
+diff --git a/src/com/android/deskclock/alarms/AlarmActivity.java b/src/com/android/deskclock/alarms/AlarmActivity.java
+index 00091ab..6d1a519 100644
+--- a/src/com/android/deskclock/alarms/AlarmActivity.java
++++ b/src/com/android/deskclock/alarms/AlarmActivity.java
+@@ -307,6 +307,28 @@ public class AlarmActivity extends BaseActivity
+                             return true;
+                     }
+                 }
++                break;
++            // Physical keypad controls: Center/Enter/Right dismiss, Left/Menu/Back snooze.
++            case KeyEvent.KEYCODE_DPAD_CENTER:
++            case KeyEvent.KEYCODE_ENTER:
++            case KeyEvent.KEYCODE_DPAD_RIGHT:
++                if (!mAlarmHandled) {
++                    if (keyEvent.getAction() == KeyEvent.ACTION_UP) {
++                        dismiss();
++                    }
++                    return true;
++                }
++                break;
++            case KeyEvent.KEYCODE_DPAD_LEFT:
++            case KeyEvent.KEYCODE_MENU:
++            case KeyEvent.KEYCODE_BACK:
++                if (!mAlarmHandled) {
++                    if (keyEvent.getAction() == KeyEvent.ACTION_UP) {
++                        snooze();
++                    }
++                    return true;
++                }
++                break;
+         }
+         return super.dispatchKeyEvent(keyEvent);
+     }
+diff --git a/src/com/android/deskclock/timer/TimerFragment.java b/src/com/android/deskclock/timer/TimerFragment.java
+index d3e8a9c..8494a06 100644
+--- a/src/com/android/deskclock/timer/TimerFragment.java
++++ b/src/com/android/deskclock/timer/TimerFragment.java
+@@ -259,22 +259,7 @@ public final class TimerFragment extends DeskClockFragment {
+         if (mCurrentView == mTimersView) {
+             animateToView(mCreateTimerView, null, true);
+         } else if (mCurrentView == mCreateTimerView) {
+-            mCreatingTimer = true;
+-            try {
+-                // Create the new timer.
+-                final long timerLength = mCreateTimerView.getTimeInMillis();
+-                final Timer timer = DataModel.getDataModel().addTimer(timerLength, "", false);
+-                Events.sendTimerEvent(R.string.action_create, R.string.label_deskclock);
+-
+-                // Start the new timer.
+-                DataModel.getDataModel().startTimer(timer);
+-                Events.sendTimerEvent(R.string.action_start, R.string.label_deskclock);
+-            } finally {
+-                mCreatingTimer = false;
+-            }
+-
+-            // Return to the list of timers.
+-            animateToView(mTimersView, null, true);
++            createAndStartTimer();
+         }
+     }
+ 
+@@ -312,9 +297,33 @@ public final class TimerFragment extends DeskClockFragment {
+         }
+     }
+ 
++    private void createAndStartTimer() {
++        mCreatingTimer = true;
++        try {
++            // Create the new timer.
++            final long timerLength = mCreateTimerView.getTimeInMillis();
++            final Timer timer = DataModel.getDataModel().addTimer(timerLength, "", false);
++            Events.sendTimerEvent(R.string.action_create, R.string.label_deskclock);
++
++            // Start the new timer.
++            DataModel.getDataModel().startTimer(timer);
++            Events.sendTimerEvent(R.string.action_start, R.string.label_deskclock);
++        } finally {
++            mCreatingTimer = false;
++        }
++
++        // Return to the list of timers.
++        animateToView(mTimersView, null, true);
++    }
++
+     @Override
+     public boolean onKeyDown(int keyCode, KeyEvent event) {
+         if (mCurrentView == mCreateTimerView) {
++            if ((keyCode == KeyEvent.KEYCODE_DPAD_CENTER || keyCode == KeyEvent.KEYCODE_ENTER)
++                    && mCreateTimerView.hasValidInput()) {
++                createAndStartTimer();
++                return true;
++            }
+             return mCreateTimerView.onKeyDown(keyCode, event);
+         }
+         return super.onKeyDown(keyCode, event);

@@ -58,6 +58,28 @@
     </PreferenceCategory>
 
     <PreferenceCategory
+        android:key="category_navbar"
+        android:title="@string/category_navbar"
+        app:iconSpaceReserved="false">
+        <SwitchPreferenceCompat
+            android:key="t508n_navbar_text_mode"
+            android:persistent="false"
+            android:title="@string/navbar_text_mode_title"
+            android:summary="@string/navbar_text_mode_summary"
+            android:defaultValue="true"
+            app:iconSpaceReserved="false"
+            app:singleLineTitle="false" />
+        <SwitchPreferenceCompat
+            android:key="t508n_navbar_dpad_indicator"
+            android:persistent="false"
+            android:title="@string/navbar_dpad_indicator_title"
+            android:summary="@string/navbar_dpad_indicator_summary"
+            android:defaultValue="true"
+            app:iconSpaceReserved="false"
+            app:singleLineTitle="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
         android:key="category_rear"
         android:title="@string/category_rear"
         app:iconSpaceReserved="false" />

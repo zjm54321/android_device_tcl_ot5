@@ -16,6 +16,8 @@ public final class KeypadSettings {
     public static final String HASH_RINGER = "t508n_hash_ringer_cycle";
     public static final String STAR_UNLOCK = "t508n_star_unlock_keyguard";
     public static final String RIGHT_SOFTKEY_SMART_DEL = "t508n_right_softkey_smart_del";
+    public static final String KEY_NAVBAR_TEXT_MODE = "t508n_navbar_text_mode";
+    public static final String KEY_NAVBAR_DPAD_INDICATOR = "t508n_navbar_dpad_indicator";
     public static final int DEFAULT_TIMEOUT = 10000;
     public static final String[] ACTIONS = {
         "default", "none", "torch", "camera", "home", "back", "recents", "menu",

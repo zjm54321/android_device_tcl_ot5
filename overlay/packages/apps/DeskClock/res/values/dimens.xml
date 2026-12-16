@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- Compact 320x480 ringing alarm and time picker spacing -->
+    <dimen name="alarm_lockscreen_alarm_vertical_padding">20dp</dimen>
+    <dimen name="alarm_lockscreen_pulse_radius">92dp</dimen>
+    <dimen name="alarm_lockscreen_bottom_margin">16dp</dimen>
+    <dimen name="alarm_picker_dialog_horizontal_margin">16dp</dimen>
+    <dimen name="alarm_picker_dialog_vertical_margin">12dp</dimen>
+</resources>

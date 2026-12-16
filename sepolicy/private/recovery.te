@@ -1,5 +1,6 @@
-# Allow DRM device access in enforcing user-build Recovery
+# Allow DRM device and F2FS sysfs feature access in enforcing user-build Recovery
 recovery_only(`
     allow recovery gpu_device:dir r_dir_perms;
     allow recovery gpu_device:chr_file rw_file_perms;
+    r_dir_file(recovery, sysfs_fs_f2fs)
 ')

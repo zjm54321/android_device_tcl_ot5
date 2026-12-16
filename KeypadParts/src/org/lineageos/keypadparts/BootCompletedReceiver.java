@@ -8,8 +8,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageInstaller;
 import android.content.pm.PackageManager;
-import android.net.Uri;
-import android.os.Bundle;
 import android.os.PowerManager;
 import android.provider.Settings;
 import android.util.Log;
@@ -21,8 +19,6 @@ import java.io.OutputStream;
 
 public final class BootCompletedReceiver extends BroadcastReceiver {
     private static final String TAG = "KeypadParts";
-    private static final Uri LINEAGE_SYSTEM_URI = Uri.parse("content://lineagesettings/system");
-    private static final String KEY_NAV_BAR_HINT = "navigation_bar_hint";
     private static final String KEY_KSU_PRELOADED = "ot5_ksu_preloaded";
     private static final String KSU_PACKAGE = "com.rifsxd.ksunext";
     private static final String KSU_APK = "/product/etc/preload/KernelSU-Next.apk";
@@ -50,20 +46,7 @@ public final class BootCompletedReceiver extends BroadcastReceiver {
             Log.w(TAG, "Could not apply boot backlight", e);
         }
 
-        // Default LineageOS's official "Navigation bar hint" switch to OFF on first boot only,
-        // without hardcoding 0dp dimens so users can re-enable the pill anytime in Gesture settings.
         if (Intent.ACTION_BOOT_COMPLETED.equals(action)) {
-            try {
-                Bundle getResult = cr.call(LINEAGE_SYSTEM_URI, "GET_system", KEY_NAV_BAR_HINT, null);
-                String current = (getResult != null) ? getResult.getString("value") : null;
-                if (current == null) {
-                    Bundle args = new Bundle();
-                    args.putString("value", "0");
-                    cr.call(LINEAGE_SYSTEM_URI, "PUT_system", KEY_NAV_BAR_HINT, args);
-                }
-            } catch (Exception e) {
-                Log.w(TAG, "Could not initialize default navigation_bar_hint", e);
-            }
             preloadKernelSuOnce(context);
         }
     }

@@ -54,9 +54,12 @@ public final class KeypadSettingsFragment extends SettingsBasePreferenceFragment
                     saveInt(preference.getKey(), Integer.parseInt((String) value)));
         }
 
-        bindShortcut("star_unlock_keyguard", KeypadSettings.STAR_UNLOCK);
-        bindShortcut("hash_ringer_cycle", KeypadSettings.HASH_RINGER);
-        bindShortcut("right_softkey_smart_del", KeypadSettings.RIGHT_SOFTKEY_SMART_DEL);
+        bindSecureSwitch("star_unlock_keyguard", KeypadSettings.STAR_UNLOCK);
+        bindSecureSwitch("hash_ringer_cycle", KeypadSettings.HASH_RINGER);
+        bindSecureSwitch("right_softkey_smart_del", KeypadSettings.RIGHT_SOFTKEY_SMART_DEL);
+        bindSecureSwitch(KeypadSettings.KEY_NAVBAR_TEXT_MODE, KeypadSettings.KEY_NAVBAR_TEXT_MODE);
+        bindSecureSwitch(KeypadSettings.KEY_NAVBAR_DPAD_INDICATOR,
+                KeypadSettings.KEY_NAVBAR_DPAD_INDICATOR);
 
         populateCategory("category_rear", REAR_KEYS);
         populateCategory("category_function", FUNCTION_KEYS);
@@ -73,7 +76,7 @@ public final class KeypadSettingsFragment extends SettingsBasePreferenceFragment
         loadSettings();
     }
 
-    private void bindShortcut(String preferenceKey, String settingKey) {
+    private void bindSecureSwitch(String preferenceKey, String settingKey) {
         SwitchPreferenceCompat toggle = findPreference(preferenceKey);
         if (toggle != null) {
             toggle.setOnPreferenceChangeListener((preference, value) ->
@@ -81,7 +84,7 @@ public final class KeypadSettingsFragment extends SettingsBasePreferenceFragment
         }
     }
 
-    private void setShortcutChecked(String preferenceKey, boolean checked) {
+    private void setSwitchChecked(String preferenceKey, boolean checked) {
         SwitchPreferenceCompat toggle = findPreference(preferenceKey);
         if (toggle != null) {
             toggle.setChecked(checked);
@@ -112,7 +115,8 @@ public final class KeypadSettingsFragment extends SettingsBasePreferenceFragment
     }
 
     private void loadSettings() {
-        KeypadSettings.Config config = new KeypadSettings.Config(resolver());
+        ContentResolver resolver = resolver();
+        KeypadSettings.Config config = new KeypadSettings.Config(resolver);
         SliderPreference brightness = findPreference(KeypadSettings.BACKLIGHT_LEVEL_PERCENT);
         if (brightness != null) {
             brightness.setValue(config.backlightPercent);
@@ -123,9 +127,13 @@ public final class KeypadSettingsFragment extends SettingsBasePreferenceFragment
         }
         updateBacklightUi(config.backlightPercent);
 
-        setShortcutChecked("star_unlock_keyguard", config.starUnlock);
-        setShortcutChecked("hash_ringer_cycle", config.hashRinger);
-        setShortcutChecked("right_softkey_smart_del", config.rightSoftkeySmartDel);
+        setSwitchChecked("star_unlock_keyguard", config.starUnlock);
+        setSwitchChecked("hash_ringer_cycle", config.hashRinger);
+        setSwitchChecked("right_softkey_smart_del", config.rightSoftkeySmartDel);
+        setSwitchChecked(KeypadSettings.KEY_NAVBAR_TEXT_MODE,
+                KeypadSettings.getInt(resolver, KeypadSettings.KEY_NAVBAR_TEXT_MODE, 1) != 0);
+        setSwitchChecked(KeypadSettings.KEY_NAVBAR_DPAD_INDICATOR,
+                KeypadSettings.getInt(resolver, KeypadSettings.KEY_NAVBAR_DPAD_INDICATOR, 1) != 0);
 
         String[] values = getResources().getStringArray(R.array.action_values);
         String[] labels = getResources().getStringArray(R.array.action_entries);

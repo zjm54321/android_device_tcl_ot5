@@ -552,3 +552,486 @@ index 5265edd..8cffd8e 100644
      /** Data connection activity: No traffic. */
      public static final int DATA_ACTIVITY_NONE = 0x00000000;
      /** Data connection activity: Currently receiving IP PPP traffic. */
+diff --git a/packages/SystemUI/src/com/android/systemui/navigationbar/views/NavigationBar.java b/packages/SystemUI/src/com/android/systemui/navigationbar/views/NavigationBar.java
+index 75a441c..7d9c084 100644
+--- a/packages/SystemUI/src/com/android/systemui/navigationbar/views/NavigationBar.java
++++ b/packages/SystemUI/src/com/android/systemui/navigationbar/views/NavigationBar.java
+@@ -1285,6 +1285,13 @@ public class NavigationBar extends ViewController<NavigationBarView> implements
+         return false;
+     }
+ 
++    @Override
++    public void handleSystemKey(KeyEvent key) {
++        if (mView != null && key != null) {
++            mView.onDpadKeyEvent(key.getKeyCode(), key.getAction());
++        }
++    }
++
+     @Override
+     public void disable(int displayId, int state1, int state2, boolean animate) {
+         if (displayId != mDisplayId) {
+diff --git a/packages/SystemUI/src/com/android/systemui/navigationbar/views/NavigationBarView.java b/packages/SystemUI/src/com/android/systemui/navigationbar/views/NavigationBarView.java
+index 30927c3..1880855 100644
+--- a/packages/SystemUI/src/com/android/systemui/navigationbar/views/NavigationBarView.java
++++ b/packages/SystemUI/src/com/android/systemui/navigationbar/views/NavigationBarView.java
+@@ -40,7 +40,13 @@ import android.graphics.Canvas;
+ import android.graphics.Point;
+ import android.graphics.Rect;
+ import android.os.Bundle;
++import android.database.ContentObserver;
++import android.os.Handler;
++import android.os.Looper;
+ import android.os.RemoteException;
++import android.os.UserHandle;
++import android.provider.Settings;
++import android.view.KeyEvent;
+ import android.util.AttributeSet;
+ import android.util.Log;
+ import android.util.SparseArray;
+@@ -72,6 +78,7 @@ import com.android.systemui.navigationbar.views.buttons.ContextualButton;
+ import com.android.systemui.navigationbar.views.buttons.ContextualButtonGroup;
+ import com.android.systemui.navigationbar.views.buttons.DeadZone;
+ import com.android.systemui.navigationbar.views.buttons.KeyButtonDrawable;
++import com.android.systemui.navigationbar.views.buttons.T508NNavDrawables;
+ import com.android.systemui.navigationbar.views.buttons.NearestTouchFrame;
+ import com.android.systemui.recents.Recents;
+ import com.android.systemui.res.R;
+@@ -125,6 +132,16 @@ public class NavigationBarView extends FrameLayout {
+     private KeyButtonDrawable mHomeDefaultIcon;
+     private KeyButtonDrawable mRecentIcon;
+     private KeyButtonDrawable mDockedIcon;
++    private static final String KEY_T508N_NAVBAR_TEXT = "t508n_navbar_text_mode";
++    private static final String KEY_T508N_NAVBAR_DPAD = "t508n_navbar_dpad_indicator";
++    private T508NNavDrawables.DpadIndicatorDrawable mDpadIndicator;
++    private final Handler mT508nHandler = new Handler(Looper.getMainLooper());
++    private final Runnable mDpadClearRunnable = () -> {
++        if (mDpadIndicator != null) {
++            mDpadIndicator.clearPressed();
++        }
++    };
++    private ContentObserver mT508nNavObserver;
+     private Context mLightContext;
+     private int mLightIconColor;
+     private int mDarkIconColor;
+@@ -471,7 +488,7 @@ public class NavigationBarView extends FrameLayout {
+             mHomeDefaultIcon = getHomeDrawable();
+         }
+         if (densityChange || dirChange) {
+-            mRecentIcon = getDrawable(R.drawable.ic_sysbar_recent);
++            mRecentIcon = getRecentsDrawable();
+             mContextualButtonGroup.updateIcons(mLightIconColor, mDarkIconColor);
+         }
+         if (orientationChange || densityChange || dirChange) {
+@@ -489,13 +506,54 @@ public class NavigationBarView extends FrameLayout {
+         }
+     }
+ 
++    private boolean isT508nTextMode() {
++        return !isGesturalMode(mNavBarMode)
++                && Settings.Secure.getIntForUser(mContext.getContentResolver(),
++                        KEY_T508N_NAVBAR_TEXT, 1, UserHandle.USER_CURRENT) != 0;
++    }
++
++    private boolean isT508nDpadIndicatorEnabled() {
++        return !isGesturalMode(mNavBarMode)
++                && Settings.Secure.getIntForUser(mContext.getContentResolver(),
++                        KEY_T508N_NAVBAR_DPAD, 1, UserHandle.USER_CURRENT) != 0;
++    }
++
++    private KeyButtonDrawable getRecentsDrawable() {
++        if (isT508nTextMode()) {
++            return new T508NNavDrawables.SoftkeyLabelDrawable(
++                    mContext, T508NNavDrawables.ROLE_MENU, mLightIconColor, mDarkIconColor);
++        }
++        return getDrawable(R.drawable.ic_sysbar_recent);
++    }
++
++    public void onDpadKeyEvent(int keyCode, int action) {
++        if (mDpadIndicator == null || isGesturalMode(mNavBarMode)) {
++            return;
++        }
++        if (mDpadIndicator.onKeyEvent(keyCode, action)) {
++            mT508nHandler.removeCallbacks(mDpadClearRunnable);
++            if (action == KeyEvent.ACTION_DOWN) {
++                mT508nHandler.postDelayed(mDpadClearRunnable, 2000L);
++            }
++        }
++    }
++
+     public KeyButtonDrawable getBackDrawable() {
+-        KeyButtonDrawable drawable = getDrawable(R.drawable.ic_sysbar_back);
++        KeyButtonDrawable drawable = isT508nTextMode()
++                ? new T508NNavDrawables.SoftkeyLabelDrawable(
++                        mContext, T508NNavDrawables.ROLE_BACK, mLightIconColor, mDarkIconColor)
++                : getDrawable(R.drawable.ic_sysbar_back);
+         orientBackButton(drawable);
+         return drawable;
+     }
+ 
+     public KeyButtonDrawable getHomeDrawable() {
++        if (isT508nDpadIndicatorEnabled()) {
++            mDpadIndicator = new T508NNavDrawables.DpadIndicatorDrawable(
++                    mContext, mLightIconColor, mDarkIconColor);
++            return mDpadIndicator;
++        }
++        mDpadIndicator = null;
+         KeyButtonDrawable drawable = mShowSwipeUpUi
+                 ? getDrawable(R.drawable.ic_sysbar_home_quick_step)
+                 : getDrawable(R.drawable.ic_sysbar_home);
+@@ -505,6 +563,10 @@ public class NavigationBarView extends FrameLayout {
+ 
+     private void orientBackButton(KeyButtonDrawable drawable) {
+         final boolean isBackDismissIme = (mNavbarFlags & NAVBAR_BACK_DISMISS_IME) != 0;
++        if (drawable instanceof T508NNavDrawables.SoftkeyLabelDrawable) {
++            ((T508NNavDrawables.SoftkeyLabelDrawable) drawable).setImeVisible(isBackDismissIme);
++            return;
++        }
+         final boolean isRtl = mConfiguration.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
+         float degrees = isBackDismissIme ? (isRtl ? 90 : -90) : 0;
+         if (drawable.getRotation() == degrees) {
+@@ -841,6 +903,8 @@ public class NavigationBarView extends FrameLayout {
+             mRotationButtonController.onNavigationModeChanged(mNavBarMode);
+         }
+         updateRotationButton();
++        reloadNavIcons();
++        updateNavButtonIcons();
+     }
+ 
+     public void setAccessibilityButtonState(final boolean visible, final boolean longClickable) {
+@@ -1097,12 +1161,36 @@ public class NavigationBarView extends FrameLayout {
+             mRotationButtonController.registerListeners(false /* registerRotationWatcher */);
+         }
+ 
++        if (mT508nNavObserver == null) {
++            mT508nNavObserver = new ContentObserver(mT508nHandler) {
++                @Override
++                public void onChange(boolean selfChange) {
++                    reloadNavIcons();
++                    updateNavButtonIcons();
++                }
++            };
++            mContext.getContentResolver().registerContentObserver(
++                    Settings.Secure.getUriFor(KEY_T508N_NAVBAR_TEXT),
++                    false, mT508nNavObserver, UserHandle.USER_ALL);
++            mContext.getContentResolver().registerContentObserver(
++                    Settings.Secure.getUriFor(KEY_T508N_NAVBAR_DPAD),
++                    false, mT508nNavObserver, UserHandle.USER_ALL);
++        }
++        reloadNavIcons();
+         updateNavButtonIcons();
+     }
+ 
+     @Override
+     protected void onDetachedFromWindow() {
+         super.onDetachedFromWindow();
++        mT508nHandler.removeCallbacks(mDpadClearRunnable);
++        if (mDpadIndicator != null) {
++            mDpadIndicator.clearPressed();
++        }
++        if (mT508nNavObserver != null) {
++            mContext.getContentResolver().unregisterContentObserver(mT508nNavObserver);
++            mT508nNavObserver = null;
++        }
+         for (int i = 0; i < mButtonDispatchers.size(); ++i) {
+             mButtonDispatchers.valueAt(i).onDestroy();
+         }
+diff --git a/packages/SystemUI/src/com/android/systemui/navigationbar/views/buttons/T508NNavDrawables.java b/packages/SystemUI/src/com/android/systemui/navigationbar/views/buttons/T508NNavDrawables.java
+new file mode 100644
+index 0000000..87b670c
+--- /dev/null
++++ b/packages/SystemUI/src/com/android/systemui/navigationbar/views/buttons/T508NNavDrawables.java
+@@ -0,0 +1,269 @@
++// SPDX-License-Identifier: Apache-2.0
++package com.android.systemui.navigationbar.views.buttons;
++
++import android.animation.ArgbEvaluator;
++import android.annotation.ColorInt;
++import android.content.Context;
++import android.graphics.Canvas;
++import android.graphics.Paint;
++import android.graphics.Path;
++import android.graphics.Rect;
++import android.graphics.Typeface;
++import android.view.KeyEvent;
++
++import androidx.annotation.NonNull;
++
++import java.util.Locale;
++
++/**
++ * Custom KeyButtonDrawable implementations for physical-keypad devices (TCL T508N):
++ *  - SoftkeyLabelDrawable: renders crisp centered text ("Menu"/"Back" or localized equivalents)
++ *    aligned above the physical left/right softkeys with adaptive light/dark tinting.
++ *  - DpadIndicatorDrawable: renders a 4-triangle D-pad + center OK dot in the center nav slot
++ *    that highlights the currently pressed physical direction or OK key in real time.
++ */
++public final class T508NNavDrawables {
++
++    public static final int ROLE_MENU = 0;
++    public static final int ROLE_BACK = 1;
++
++    private T508NNavDrawables() {}
++
++    public static final class SoftkeyLabelDrawable extends KeyButtonDrawable {
++        private final Context mContext;
++        private final int mRole;
++        private final int mLightColor;
++        private final int mDarkColor;
++        private final Paint mPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
++        private float mDarkIntensity = 0f;
++        private int mAlpha = 255;
++        private boolean mImeVisible = false;
++
++        public SoftkeyLabelDrawable(Context context, int role,
++                @ColorInt int lightColor, @ColorInt int darkColor) {
++            super(null, lightColor, darkColor, false, null);
++            mContext = context;
++            mRole = role;
++            mLightColor = lightColor;
++            mDarkColor = darkColor;
++            mPaint.setTextAlign(Paint.Align.CENTER);
++            mPaint.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
++            updatePaint();
++        }
++
++        public void setImeVisible(boolean imeVisible) {
++            if (mImeVisible != imeVisible) {
++                mImeVisible = imeVisible;
++                invalidateSelf();
++            }
++        }
++
++        @Override
++        public void setRotation(float degrees) {
++            // Text labels stay horizontal even when the IME dismiss state normally rotates Back.
++        }
++
++        @Override
++        public void setDarkIntensity(float intensity) {
++            mDarkIntensity = intensity;
++            updatePaint();
++            invalidateSelf();
++        }
++
++        @Override
++        public float getDarkIntensity() {
++            return mDarkIntensity;
++        }
++
++        @Override
++        public void setAlpha(int alpha) {
++            mAlpha = alpha;
++            updatePaint();
++            invalidateSelf();
++        }
++
++        @Override
++        public int getIntrinsicWidth() {
++            return Math.round(72f * mContext.getResources().getDisplayMetrics().density);
++        }
++
++        @Override
++        public int getIntrinsicHeight() {
++            return Math.round(32f * mContext.getResources().getDisplayMetrics().density);
++        }
++
++        private void updatePaint() {
++            final int tint = (int) ArgbEvaluator.getInstance()
++                    .evaluate(mDarkIntensity, mLightColor, mDarkColor);
++            final int baseAlpha = (tint >>> 24) & 0xff;
++            final int effAlpha = (baseAlpha * mAlpha) / 255;
++            mPaint.setColor((tint & 0x00ffffff) | (effAlpha << 24));
++        }
++
++        private String resolveLabel() {
++            final boolean isZh = Locale.getDefault().getLanguage().startsWith("zh");
++            if (mRole == ROLE_MENU) {
++                return isZh ? "\u83dc\u5355" : "Menu";
++            }
++            if (mImeVisible) {
++                return isZh ? "\u6536\u8d77" : "Hide";
++            }
++            return isZh ? "\u8fd4\u56de" : "Back";
++        }
++
++        @Override
++        public void draw(@NonNull Canvas canvas) {
++            final Rect b = getBounds();
++            if (b.isEmpty()) return;
++            final float sd = mContext.getResources().getDisplayMetrics().scaledDensity;
++            mPaint.setTextSize(13.5f * sd);
++            final Paint.FontMetrics fm = mPaint.getFontMetrics();
++            final float cx = b.exactCenterX();
++            final float cy = b.exactCenterY() - (fm.ascent + fm.descent) * 0.5f;
++            canvas.drawText(resolveLabel(), cx, cy, mPaint);
++        }
++    }
++
++    public static final class DpadIndicatorDrawable extends KeyButtonDrawable {
++        private static final int BIT_UP = 1 << 0;
++        private static final int BIT_DOWN = 1 << 1;
++        private static final int BIT_LEFT = 1 << 2;
++        private static final int BIT_RIGHT = 1 << 3;
++        private static final int BIT_OK = 1 << 4;
++
++        private final Context mContext;
++        private final int mLightColor;
++        private final int mDarkColor;
++        private final Paint mPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
++        private final Path mTriPath = new Path();
++        private float mDarkIntensity = 0f;
++        private int mAlpha = 255;
++        private int mActiveMask = 0;
++
++        public DpadIndicatorDrawable(Context context,
++                @ColorInt int lightColor, @ColorInt int darkColor) {
++            super(null, lightColor, darkColor, false, null);
++            mContext = context;
++            mLightColor = lightColor;
++            mDarkColor = darkColor;
++            mPaint.setStyle(Paint.Style.FILL);
++        }
++
++        public boolean onKeyEvent(int keyCode, int action) {
++            final int bit = bitForKey(keyCode);
++            if (bit == 0) return false;
++            final int next;
++            if (action == KeyEvent.ACTION_DOWN) {
++                next = mActiveMask | bit;
++            } else if (action == KeyEvent.ACTION_UP) {
++                next = mActiveMask & ~bit;
++            } else {
++                return false;
++            }
++            if (next != mActiveMask) {
++                mActiveMask = next;
++                invalidateSelf();
++                return true;
++            }
++            return false;
++        }
++
++        public void clearPressed() {
++            if (mActiveMask != 0) {
++                mActiveMask = 0;
++                invalidateSelf();
++            }
++        }
++
++        private static int bitForKey(int keyCode) {
++            switch (keyCode) {
++                case KeyEvent.KEYCODE_DPAD_UP:
++                    return BIT_UP;
++                case KeyEvent.KEYCODE_DPAD_DOWN:
++                    return BIT_DOWN;
++                case KeyEvent.KEYCODE_DPAD_LEFT:
++                    return BIT_LEFT;
++                case KeyEvent.KEYCODE_DPAD_RIGHT:
++                    return BIT_RIGHT;
++                case KeyEvent.KEYCODE_DPAD_CENTER:
++                case KeyEvent.KEYCODE_ENTER:
++                    return BIT_OK;
++                default:
++                    return 0;
++            }
++        }
++
++        @Override
++        public void setDarkIntensity(float intensity) {
++            mDarkIntensity = intensity;
++            invalidateSelf();
++        }
++
++        @Override
++        public float getDarkIntensity() {
++            return mDarkIntensity;
++        }
++
++        @Override
++        public void setAlpha(int alpha) {
++            mAlpha = alpha;
++            invalidateSelf();
++        }
++
++        @Override
++        public int getIntrinsicWidth() {
++            return Math.round(44f * mContext.getResources().getDisplayMetrics().density);
++        }
++
++        @Override
++        public int getIntrinsicHeight() {
++            return Math.round(32f * mContext.getResources().getDisplayMetrics().density);
++        }
++
++        private void applyColor(float relAlpha) {
++            final int tint = (int) ArgbEvaluator.getInstance()
++                    .evaluate(mDarkIntensity, mLightColor, mDarkColor);
++            final int baseAlpha = (tint >>> 24) & 0xff;
++            final int eff = Math.min(255, Math.max(0, Math.round(baseAlpha * (mAlpha / 255f) * relAlpha)));
++            mPaint.setColor((tint & 0x00ffffff) | (eff << 24));
++        }
++
++        private void drawTriangle(Canvas canvas, float cx, float cy,
++                float tipDx, float tipDy, float baseHalfX, float baseHalfY, boolean active) {
++            final float scale = active ? 1.25f : 1.0f;
++            applyColor(active ? 1.0f : 0.36f);
++            mTriPath.reset();
++            mTriPath.moveTo(cx + tipDx * scale, cy + tipDy * scale);
++            mTriPath.lineTo(cx - tipDx * 0.55f * scale + baseHalfX * scale,
++                    cy - tipDy * 0.55f * scale + baseHalfY * scale);
++            mTriPath.lineTo(cx - tipDx * 0.55f * scale - baseHalfX * scale,
++                    cy - tipDy * 0.55f * scale - baseHalfY * scale);
++            mTriPath.close();
++            canvas.drawPath(mTriPath, mPaint);
++        }
++
++        @Override
++        public void draw(@NonNull Canvas canvas) {
++            final Rect b = getBounds();
++            if (b.isEmpty()) return;
++            final float d = mContext.getResources().getDisplayMetrics().density;
++            final float cx = b.exactCenterX();
++            final float cy = b.exactCenterY();
++            final float vOff = 9.5f * d;
++            final float hOff = 11.5f * d;
++            final float tip = 3.0f * d;
++            final float halfBase = 3.6f * d;
++
++            // Up, Down, Left, Right directional triangles
++            drawTriangle(canvas, cx, cy - vOff, 0f, -tip, halfBase, 0f, (mActiveMask & BIT_UP) != 0);
++            drawTriangle(canvas, cx, cy + vOff, 0f, tip, halfBase, 0f, (mActiveMask & BIT_DOWN) != 0);
++            drawTriangle(canvas, cx - hOff, cy, -tip, 0f, 0f, halfBase, (mActiveMask & BIT_LEFT) != 0);
++            drawTriangle(canvas, cx + hOff, cy, tip, 0f, 0f, halfBase, (mActiveMask & BIT_RIGHT) != 0);
++
++            // Center OK dot
++            final boolean okActive = (mActiveMask & BIT_OK) != 0;
++            applyColor(okActive ? 1.0f : 0.62f);
++            canvas.drawCircle(cx, cy, (okActive ? 4.2f : 2.9f) * d, mPaint);
++        }
++    }
++}
+diff --git a/services/core/java/com/android/server/policy/PhoneWindowManager.java b/services/core/java/com/android/server/policy/PhoneWindowManager.java
+index e17c6ae..da9267b 100644
+--- a/services/core/java/com/android/server/policy/PhoneWindowManager.java
++++ b/services/core/java/com/android/server/policy/PhoneWindowManager.java
+@@ -4481,6 +4481,20 @@ public class PhoneWindowManager implements WindowManagerPolicy {
+     }
+ 
+     private boolean dispatchKeyToKeyHandlers(KeyEvent event) {
++        final int navKey = event.getKeyCode();
++        if (event.getRepeatCount() == 0
++                && event.getDeviceId() >= 0
++                && event.getScanCode() != 0
++                && (event.getAction() == KeyEvent.ACTION_DOWN
++                        || event.getAction() == KeyEvent.ACTION_UP)
++                && (navKey == KeyEvent.KEYCODE_DPAD_UP
++                        || navKey == KeyEvent.KEYCODE_DPAD_DOWN
++                        || navKey == KeyEvent.KEYCODE_DPAD_LEFT
++                        || navKey == KeyEvent.KEYCODE_DPAD_RIGHT
++                        || navKey == KeyEvent.KEYCODE_DPAD_CENTER
++                        || navKey == KeyEvent.KEYCODE_ENTER)) {
++            sendSystemKeyToStatusBarAsync(event);
++        }
+         for (DeviceKeyHandler handler : mDeviceKeyHandlers) {
+             try {
+                 if (DEBUG_INPUT) {

@@ -1,0 +1,167 @@
+diff --git a/java/com/android/dialer/dialpadview/DialpadFragment.java b/java/com/android/dialer/dialpadview/DialpadFragment.java
+index e8f45f0..b90f2a0 100644
+--- a/java/com/android/dialer/dialpadview/DialpadFragment.java
++++ b/java/com/android/dialer/dialpadview/DialpadFragment.java
+@@ -900,11 +900,28 @@ public class DialpadFragment extends Fragment
+     }
+   }
+ 
++  public void handlePhysicalDigitKey(int keyCode) {
++    if (digits == null) {
++      return;
++    }
++    digits.requestFocus();
++    keyPressed(keyCode);
++  }
++
++  public void triggerDialFromPhysicalKey() {
++    if (digits == null) {
++      return;
++    }
++    handleDialButtonPressed();
++  }
++
+   @Override
+   public boolean onKey(View view, int keyCode, KeyEvent event) {
+     if (view.getId() == R.id.digits) {
+-      if (keyCode == KeyEvent.KEYCODE_ENTER) {
+-        handleDialButtonPressed();
++      if (keyCode == KeyEvent.KEYCODE_ENTER || keyCode == KeyEvent.KEYCODE_CALL) {
++        if (event == null || event.getAction() == KeyEvent.ACTION_DOWN) {
++          handleDialButtonPressed();
++        }
+         return true;
+       }
+     }
+diff --git a/java/com/android/dialer/main/MainActivityPeer.java b/java/com/android/dialer/main/MainActivityPeer.java
+index 494bfc4..1decea0 100644
+--- a/java/com/android/dialer/main/MainActivityPeer.java
++++ b/java/com/android/dialer/main/MainActivityPeer.java
+@@ -18,6 +18,7 @@ package com.android.dialer.main;
+ 
+ import android.content.Intent;
+ import android.os.Bundle;
++import android.view.KeyEvent;
+ 
+ /** Interface for peers of MainActivity. */
+ public interface MainActivityPeer {
+@@ -38,6 +39,10 @@ public interface MainActivityPeer {
+ 
+   boolean onBackPressed();
+ 
++  default boolean onKeyDown(int keyCode, KeyEvent event) {
++    return false;
++  }
++
+   /** Supplies the MainActivityPeer */
+   interface PeerSupplier {
+ 
+diff --git a/java/com/android/dialer/main/impl/MainActivity.java b/java/com/android/dialer/main/impl/MainActivity.java
+index 380995b..4e92670 100644
+--- a/java/com/android/dialer/main/impl/MainActivity.java
++++ b/java/com/android/dialer/main/impl/MainActivity.java
+@@ -19,6 +19,7 @@ package com.android.dialer.main.impl;
+ 
+ import android.content.Intent;
+ import android.os.Bundle;
++import android.view.KeyEvent;
+ 
+ import androidx.annotation.NonNull;
+ import androidx.localbroadcastmanager.content.LocalBroadcastManager;
+@@ -113,6 +114,14 @@ public class MainActivity extends TransactionSafeActivity
+     super.onBackPressed();
+   }
+ 
++  @Override
++  public boolean onKeyDown(int keyCode, KeyEvent event) {
++    if (activePeer != null && activePeer.onKeyDown(keyCode, event)) {
++      return true;
++    }
++    return super.onKeyDown(keyCode, event);
++  }
++
+   @Override
+   public MainActivityPeer getPeer() {
+     return activePeer;
+diff --git a/java/com/android/dialer/main/impl/MainSearchController.java b/java/com/android/dialer/main/impl/MainSearchController.java
+index 0852695..20a63f0 100644
+--- a/java/com/android/dialer/main/impl/MainSearchController.java
++++ b/java/com/android/dialer/main/impl/MainSearchController.java
+@@ -23,7 +23,9 @@ import android.os.Bundle;
+ import android.speech.RecognizerIntent;
+ import android.text.TextUtils;
+ import android.view.MenuItem;
++import android.view.KeyEvent;
+ import android.view.View;
++import android.widget.EditText;
+ import android.view.animation.Animation;
+ import android.view.animation.Animation.AnimationListener;
+ import android.widget.Toast;
+@@ -147,6 +149,40 @@ public class MainSearchController implements SearchBarListener {
+   }
+ 
+   /** Shows the dialpad, hides the FAB and slides the toolbar off screen. */
++  public boolean onKeyDown(int keyCode, KeyEvent event) {
++    if (event == null || event.getRepeatCount() != 0) {
++      return false;
++    }
++    final boolean isDialKey = (keyCode >= KeyEvent.KEYCODE_0 && keyCode <= KeyEvent.KEYCODE_9)
++        || keyCode == KeyEvent.KEYCODE_STAR
++        || keyCode == KeyEvent.KEYCODE_POUND;
++    final boolean isCallKey = keyCode == KeyEvent.KEYCODE_CALL;
++    if (!isDialKey && !isCallKey) {
++      return false;
++    }
++    if (!isDialpadVisible()) {
++      View focused = activity.getCurrentFocus();
++      if (isDialKey && focused instanceof EditText && isSearchVisible()) {
++        return false;
++      }
++      showDialpad(false);
++      activity.getSupportFragmentManager().executePendingTransactions();
++      if (dialpadFragment != null) {
++        if (isCallKey) {
++          dialpadFragment.triggerDialFromPhysicalKey();
++        } else {
++          dialpadFragment.handlePhysicalDigitKey(keyCode);
++        }
++      }
++      return true;
++    }
++    if (isCallKey && dialpadFragment != null) {
++      dialpadFragment.triggerDialFromPhysicalKey();
++      return true;
++    }
++    return false;
++  }
++
+   public void showDialpad(boolean animate) {
+     LogUtil.enterBlock("MainSearchController.showDialpad");
+     showDialpad(animate, false);
+diff --git a/java/com/android/dialer/main/impl/OldMainActivityPeer.java b/java/com/android/dialer/main/impl/OldMainActivityPeer.java
+index fd7d1c4..f10b652 100644
+--- a/java/com/android/dialer/main/impl/OldMainActivityPeer.java
++++ b/java/com/android/dialer/main/impl/OldMainActivityPeer.java
+@@ -26,6 +26,7 @@ import android.database.ContentObserver;
+ import android.database.Cursor;
+ import android.net.Uri;
+ import android.os.Bundle;
++import android.view.KeyEvent;
+ import android.os.Handler;
+ import android.os.Looper;
+ import android.provider.CallLog.Calls;
+@@ -476,6 +477,14 @@ public class OldMainActivityPeer implements MainActivityPeer, FragmentUtilListen
+     return false;
+   }
+ 
++  @Override
++  public boolean onKeyDown(int keyCode, KeyEvent event) {
++    if (searchController != null && searchController.onKeyDown(keyCode, event)) {
++      return true;
++    }
++    return false;
++  }
++
+   @Nullable
+   @Override
+   @SuppressWarnings("unchecked") // Casts are checked using runtime methods
