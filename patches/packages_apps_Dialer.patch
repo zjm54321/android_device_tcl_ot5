@@ -1,8 +1,8 @@
 diff --git a/java/com/android/dialer/dialpadview/DialpadFragment.java b/java/com/android/dialer/dialpadview/DialpadFragment.java
-index e8f45f0..b90f2a0 100644
+index e8f45f0..5f88af1 100644
 --- a/java/com/android/dialer/dialpadview/DialpadFragment.java
 +++ b/java/com/android/dialer/dialpadview/DialpadFragment.java
-@@ -900,11 +900,28 @@ public class DialpadFragment extends Fragment
+@@ -900,11 +900,53 @@ public class DialpadFragment extends Fragment
      }
    }
  
@@ -10,8 +10,33 @@ index e8f45f0..b90f2a0 100644
 +    if (digits == null) {
 +      return;
 +    }
++    // Use finite TONE_LENGTH_MS (150ms) instead of keyPressed()'s TONE_LENGTH_INFINITE,
++    // which otherwise relies on touch-up stopTone() and would ring indefinitely on physical keys.
++    int tone = -1;
++    switch (keyCode) {
++      case KeyEvent.KEYCODE_1: tone = ToneGenerator.TONE_DTMF_1; break;
++      case KeyEvent.KEYCODE_2: tone = ToneGenerator.TONE_DTMF_2; break;
++      case KeyEvent.KEYCODE_3: tone = ToneGenerator.TONE_DTMF_3; break;
++      case KeyEvent.KEYCODE_4: tone = ToneGenerator.TONE_DTMF_4; break;
++      case KeyEvent.KEYCODE_5: tone = ToneGenerator.TONE_DTMF_5; break;
++      case KeyEvent.KEYCODE_6: tone = ToneGenerator.TONE_DTMF_6; break;
++      case KeyEvent.KEYCODE_7: tone = ToneGenerator.TONE_DTMF_7; break;
++      case KeyEvent.KEYCODE_8: tone = ToneGenerator.TONE_DTMF_8; break;
++      case KeyEvent.KEYCODE_9: tone = ToneGenerator.TONE_DTMF_9; break;
++      case KeyEvent.KEYCODE_0: tone = ToneGenerator.TONE_DTMF_0; break;
++      case KeyEvent.KEYCODE_POUND: tone = ToneGenerator.TONE_DTMF_P; break;
++      case KeyEvent.KEYCODE_STAR: tone = ToneGenerator.TONE_DTMF_S; break;
++      default: break;
++    }
++    if (tone >= 0) {
++      playTone(tone);
++    }
 +    digits.requestFocus();
-+    keyPressed(keyCode);
++    digits.onKeyDown(keyCode, new KeyEvent(KeyEvent.ACTION_DOWN, keyCode));
++    final int length = digits.length();
++    if (length == digits.getSelectionStart() && length == digits.getSelectionEnd()) {
++      digits.setCursorVisible(false);
++    }
 +  }
 +
 +  public void triggerDialFromPhysicalKey() {
