@@ -1,13 +1,18 @@
-{
-  "response": [
-    {
-      "datetime": 1797506270,
-      "filename": "lineage-24.0-20261217-UNOFFICIAL-ot5.zip",
-      "id": "70ab1bc3ee08381229319feffbe768ef523ce8af5865b90b36a4c8768407fee6",
-      "romtype": "UNOFFICIAL",
-      "size": 1532660756,
-      "url": "https://github.com/zjm54321/android_device_tcl_ot5/releases/download/lineage-24.0-20261217/lineage-24.0-20261217-UNOFFICIAL-ot5.zip",
-      "version": "24.0"
-    }
-  ]
-}
+[
+  {
+    "datetime": 1797506270,
+    "type": "UNOFFICIAL",
+    "version": "24.0",
+    "files": [
+      {
+        "filename": "lineage-24.0-20261217-UNOFFICIAL-ot5.zip",
+        "os_patch_level": "2026-12-01",
+        "os_sdk_level": 37,
+        "ota_property_files": "payload_metadata.bin:3834:62499,payload.bin:3834:1532653654,payload_properties.txt:1532657546:155,apex_info.pb:1814:1440,care_map.pb:3301:486,metadata:69:673,metadata.pb:810:956",
+        "sha256": "70ab1bc3ee08381229319feffbe768ef523ce8af5865b90b36a4c8768407fee6",
+        "size": 1532660756,
+        "url": "https://github.com/zjm54321/android_device_tcl_ot5/releases/download/lineage-24.0-20261217/lineage-24.0-20261217-UNOFFICIAL-ot5.zip"
+      }
+    ]
+  }
+]
