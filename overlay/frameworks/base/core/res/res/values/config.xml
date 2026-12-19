@@ -21,6 +21,10 @@
     <bool name="config_dozePulsePickup">false</bool>
     <bool name="config_dozePickupGestureEnabled">false</bool>
 
+    <!-- T508N has no motion sensor; allow Deep Doze without motion detection -->
+    <bool name="config_autoPowerModeUseMotionSensor">false</bool>
+    <bool name="config_autoPowerModePrefetchLocation">false</bool>
+
     <!-- T508N has no satellite modem hardware -->
     <bool name="config_oem_enabled_satellite_access_allow">false</bool>
     <bool name="config_satellite_should_notify_availability">false</bool>
