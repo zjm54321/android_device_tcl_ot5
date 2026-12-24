@@ -166,6 +166,9 @@ BOARD_VENDOR_KERNEL_MODULES_LOAD := \
     zsmalloc.ko \
     zram.ko \
     wcn_bsp.ko \
+    gnss_common_ctl_all.ko \
+    gnss_pmnotify_ctl.ko \
+    gnss_dbg.ko \
     sprd_wlan_combo.ko \
     sprdbt_tty.ko \
     sprd-dma.ko \
