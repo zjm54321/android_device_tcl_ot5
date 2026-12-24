@@ -1275,3 +1275,20 @@ index e17c6ae..da9267b 100644
          for (DeviceKeyHandler handler : mDeviceKeyHandlers) {
              try {
                  if (DEBUG_INPUT) {
+diff --git a/services/core/java/com/android/server/power/PowerManagerService.java b/services/core/java/com/android/server/power/PowerManagerService.java
+index 02ad3cd..6982bb6 100644
+--- a/services/core/java/com/android/server/power/PowerManagerService.java
++++ b/services/core/java/com/android/server/power/PowerManagerService.java
+@@ -1551,8 +1551,10 @@ public final class PowerManagerService extends SystemService
+ 
+             mLightsManager = getLocalService(LightsManager.class);
+             mAttentionLight = mLightsManager.getLight(LightsManager.LIGHT_ID_ATTENTION);
+-            mButtonsLight = mLightsManager.getLight(LightsManager.LIGHT_ID_BUTTONS);
+-            mKeyboardLight = mLightsManager.getLight(LightsManager.LIGHT_ID_KEYBOARD);
++            // TCL T508N: KeypadParts (T508NKeyHandler) exclusively manages keyboard-backlight
++            // brightness and user-selected timeout; do not let PowerManagerService overwrite it.
++            mButtonsLight = null;
++            mKeyboardLight = null;
+             updateDeviceConfigLocked();
+             mDeviceConfigProvider.addOnPropertiesChangedListener(BackgroundThread.getExecutor(),
+                     properties -> {
