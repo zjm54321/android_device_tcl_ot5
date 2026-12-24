@@ -61,8 +61,8 @@ PRODUCT_PACKAGES += \
     KeypadParts \
     libshim_vt_ui
 
-# Persistent boot-to-file logger for userdebug builds only (completely omitted in user release builds)
-ifeq ($(TARGET_BUILD_VARIANT),userdebug)
+# Optional persistent boot-to-file logger (opt-in via T508N_ENABLE_BOOTLOG=true so release userdebug builds stay clean)
+ifeq ($(T508N_ENABLE_BOOTLOG),true)
 PRODUCT_PACKAGES += \
     t508n_bootlog.sh \
     t508n_bootlog.rc
